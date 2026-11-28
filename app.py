@@ -1831,7 +1831,7 @@ elif pagina == "Processos e Layout" and secao_processos == "Processos de Fabrica
 
         recursos_capacidade = {
             "Torno convencional": 8,
-            "Fresadora convencional": 6,
+            "Fresadora convencional": 4,
             "Furadeira de bancada": 4,
             "Bancada de montagem manual": 10
         }
@@ -2056,9 +2056,9 @@ elif pagina == "Processos e Layout" and secao_processos == "Layout e Fluxo":
     for i in range(4):
         bloco(175+i*100, 205, f"T{i+1:02}", "TORNO")
         bloco(175+i*100, 325, f"T{i+5:02}", "TORNO")
-    for i in range(3):
-        bloco(680+i*105, 205, f"F{i+1:02}", "FRESA", "#e7e8f5", "#7777a0")
-        bloco(680+i*105, 325, f"F{i+4:02}", "FRESA", "#e7e8f5", "#7777a0")
+    for i in range(2):
+        bloco(735+i*125, 205, f"F{i+1:02}", "FRESA", "#e7e8f5", "#7777a0")
+        bloco(735+i*125, 325, f"F{i+3:02}", "FRESA", "#e7e8f5", "#7777a0")
     for i in range(4):
         bloco(1065+i*95, 265, f"FR{i+1:02}", "FURAÇÃO", "#e5efe7", "#668b70")
     bancadas=[]
@@ -2079,7 +2079,7 @@ elif pagina == "Processos e Layout" and secao_processos == "Layout e Fluxo":
     <rect x="155" y="125" width="410" height="390" rx="8" fill="#edf3f8" stroke="#8ba1b5" stroke-width="2"/>
     <text x="360" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#263f55">TORNEAMENTO · 8 MÁQUINAS</text>
     <rect x="665" y="125" width="340" height="390" rx="8" fill="#f0f0f8" stroke="#9898b8" stroke-width="2"/>
-    <text x="835" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#41416a">FRESAMENTO · 6 MÁQUINAS</text>
+    <text x="835" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#41416a">FRESAMENTO · 4 MÁQUINAS</text>
     <rect x="1045" y="125" width="420" height="390" rx="8" fill="#edf5ef" stroke="#8eae98" stroke-width="2"/>
     <text x="1255" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#315b3c">FURAÇÃO · 4 MÁQUINAS</text>
     {''.join(maquinas)}
@@ -2103,7 +2103,7 @@ elif pagina == "Processos e Layout" and secao_processos == "Layout e Fluxo":
     st.subheader("Equipamentos e posicionamento")
     recursos_layout = pd.DataFrame([
         ["Tornos convencionais", "T01 a T08", 8, "Duas fileiras de quatro"],
-        ["Fresadoras convencionais", "F01 a F06", 6, "Duas fileiras de três"],
+        ["Fresadoras convencionais", "F01 a F04", 4, "Duas fileiras de duas"],
         ["Furadeiras de bancada", "FR01 a FR04", 4, "Uma fileira de quatro"],
         ["Bancadas de montagem", "B01 a B10", 10, "Duas fileiras de cinco"],
     ], columns=["Equipamento", "Identificação", "Quantidade disponível", "Arranjo sugerido"])
@@ -2630,7 +2630,7 @@ elif pagina == "Análise e Viabilidade" and secao_analise == "Diagnóstico de Ga
 
     recursos_padrao_diag = {
         "Torno convencional": 8,
-        "Fresadora convencional": 6,
+        "Fresadora convencional": 4,
         "Furadeira de bancada": 4,
         "Bancada de montagem manual": 10,
     }
@@ -2923,7 +2923,7 @@ elif pagina == "Análise e Viabilidade" and secao_analise == "Conclusão Técnic
     
     recursos_conclusao = {
         "Torno convencional": 8,
-        "Fresadora convencional": 6,
+        "Fresadora convencional": 4,
         "Furadeira de bancada": 4,
         "Bancada de montagem manual": 10
     }
@@ -3390,7 +3390,7 @@ elif pagina == "Análise e Viabilidade" and secao_analise == "Cenários e Viabil
     setup_min_por_dia = sum(float(p[6] or 0) for p in processos_cen)
     recursos_padrao_cen = {
         "Torno convencional": 8,
-        "Fresadora convencional": 6,
+        "Fresadora convencional": 4,
         "Furadeira de bancada": 4,
         "Bancada de montagem manual": 10,
     }
