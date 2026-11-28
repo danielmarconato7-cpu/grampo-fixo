@@ -2598,39 +2598,39 @@ elif pagina == "Planejamento MRP":
                 st.metric("Total de custos adicionais por dia (1 turno)", moeda(total_custos_adicionais))
 
                 st.divider()
-                st.subheader("2. Salário médio e jornada")
-                salario_padrao = obter_configuracao("salario_medio_mensal", 2500.0)
-                dias_padrao = obter_configuracao("dias_trabalhados_mes", 20.0)
-                horas_padrao = obter_configuracao("horas_turno", 8.0)
-                c1, c2, c3 = st.columns(3)
-                salario_medio = c1.number_input(
-                    "Salário médio mensal por trabalhador (R$)", min_value=0.0,
-                    value=float(salario_padrao), step=100.0, format="%.2f",
-                    key="salario_medio_mensal_input"
-                )
-                dias_mes = c2.number_input(
-                    "Dias trabalhados por mês", min_value=1.0, max_value=31.0,
-                    value=float(dias_padrao), step=1.0, key="dias_trabalhados_mes_input"
-                )
-                horas_turno = c3.number_input(
-                    "Horas por turno", min_value=1.0, max_value=24.0,
-                    value=float(horas_padrao), step=0.5, key="horas_turno_input"
-                )
-                if st.button("Salvar parâmetros salariais e jornada", type="primary"):
-                    salvar_configuracao("salario_medio_mensal", salario_medio)
-                    salvar_configuracao("dias_trabalhados_mes", dias_mes)
-                    salvar_configuracao("horas_turno", horas_turno)
-                    st.success("Parâmetros salvos.")
-                    st.rerun()
+            st.subheader("2. Salário médio e jornada")
+            salario_padrao = obter_configuracao("salario_medio_mensal", 2500.0)
+            dias_padrao = obter_configuracao("dias_trabalhados_mes", 20.0)
+            horas_padrao = obter_configuracao("horas_turno", 8.0)
+            c1, c2, c3 = st.columns(3)
+            salario_medio = c1.number_input(
+                "Salário médio mensal por trabalhador (R$)", min_value=0.0,
+                value=float(salario_padrao), step=100.0, format="%.2f",
+                key="salario_medio_mensal_input"
+            )
+            dias_mes = c2.number_input(
+                "Dias trabalhados por mês", min_value=1.0, max_value=31.0,
+                value=float(dias_padrao), step=1.0, key="dias_trabalhados_mes_input"
+            )
+            horas_turno = c3.number_input(
+                "Horas por turno", min_value=1.0, max_value=24.0,
+                value=float(horas_padrao), step=0.5, key="horas_turno_input"
+            )
+            if st.button("Salvar parâmetros salariais e jornada", type="primary"):
+                salvar_configuracao("salario_medio_mensal", salario_medio)
+                salvar_configuracao("dias_trabalhados_mes", dias_mes)
+                salvar_configuracao("horas_turno", horas_turno)
+                st.success("Parâmetros salvos.")
+                st.rerun()
 
-                minutos_turno = horas_turno * 60.0
-                custo_diario_trabalhador = salario_medio / dias_mes
-                st.caption(
-                    f"Custo diário estimado por trabalhador: {moeda(custo_diario_trabalhador)} "
-                    f"(salário mensal dividido por {dias_mes:g} dias trabalhados)."
-                )
+            minutos_turno = horas_turno * 60.0
+            custo_diario_trabalhador = salario_medio / dias_mes
+            st.caption(
+                f"Custo diário estimado por trabalhador: {moeda(custo_diario_trabalhador)} "
+                f"(salário mensal dividido por {dias_mes:g} dias trabalhados)."
+            )
 
-                st.divider()
+            st.divider()
 
 # DIAGNÓSTICO AUTOMÁTICO DE GARGALOS
 elif pagina == "Análise e Viabilidade" and secao_analise == "Diagnóstico de Gargalos":
