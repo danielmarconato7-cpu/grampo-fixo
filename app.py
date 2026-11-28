@@ -1234,7 +1234,12 @@ if pagina == "Apresentação":
         "do preço de revenda ficam concentrados exclusivamente na página **Custos**."
     )
 
-    materiais_ap = {m[1]: m for m in materiais if m[1]}
+    with conectar() as conn:
+        dados_materiais_ap = conn.execute("""
+        SELECT componente_codigo, material, dimensao
+        FROM materiais""").fetchall()
+
+    materiais_ap = {m[0]: m for m in dados_materiais_ap}
     linhas_composicao_ap = []
     for comp_ap in componentes:
         codigo_ap, nome_ap, qtd_ap, estrategia_ap = comp_ap[:4]
@@ -1242,8 +1247,8 @@ if pagina == "Apresentação":
         linhas_composicao_ap.append({
             "Código": codigo_ap,
             "Componente": nome_ap,
-            "Material": mat_ap[2] if mat_ap else "Aço ABNT 1010/20",
-            "Dimensão do blank": mat_ap[3] if mat_ap else "—",
+            "Material": mat_ap[1] if mat_ap else "Aço ABNT 1010/20",
+            "Dimensão do blank": mat_ap[2] if mat_ap else "—",
             "Quantidade por grampo": float(qtd_ap or 0),
             "Estratégia": estrategia_ap,
         })
