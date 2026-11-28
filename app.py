@@ -2737,111 +2737,6 @@ elif pagina == "Custos" and secao_custos == "Custos Adicionais":
     )
 
     st.divider()
-    st.subheader("3. Dimensionamento da equipe pelas operações")
-    st.write(
-        f"Demanda considerada: **{demanda_conjuntos:,.0f} grampos completos por dia**, em um turno diário. "
-        "O cálculo utiliza os tempos de preparação e ciclo cadastrados em Processos de Fabricação."
-    )
-    recursos = {
-        "Torno convencional": 8,
-        "Fresadora convencional": 6,
-        "Furadeira de bancada": 4,
-        "Bancada de montagem manual": 10
-    }
-    st.markdown("**Recursos disponíveis na atividade**")
-    st.caption(
-        "Valores de referência do enunciado: 8 tornos, 6 fresadoras, "
-        "4 furadeiras de bancada e 10 bancadas de montagem. "
-        "Ajuste apenas se estiver simulando outro cenário."
-    )
-    cols_rec = st.columns(4)
-    for idx, (nome_recurso, qtd_recurso) in enumerate(list(recursos.items())):
-        recursos[nome_recurso] = cols_rec[idx].number_input(
-            nome_recurso, min_value=0, max_value=100,
-            value=int(obter_configuracao(f"recursos_senai_v1_{idx}", qtd_recurso)),
-            step=1, key=f"qtd_recurso_custos_{idx}"
-        )
-    if st.button("Salvar disponibilidade de recursos", key="salvar_recursos_custos"):
-        for idx, qtd_recurso in enumerate(recursos.values()):
-            salvar_configuracao(f"recursos_senai_v1_{idx}", qtd_recurso)
-        st.success("Disponibilidade dos recursos salva.")
-        st.rerun()
-
-    carga_por_recurso = {}
-    processos_cadastrados = listar_processos()
-    mapa_qtd_bom = {c[0]: float(c[2] or 0) for c in componentes}
-    mapa_componentes_custos = {c[0]: c for c in componentes}
-    for proc in processos_cadastrados:
-        codigo_comp = proc[1]
-        componente = mapa_componentes_custos.get(codigo_comp)
-        if not componente or componente[3] != "Fabricar":
-            continue
-        recurso = str(proc[4] or "").strip()
-        if recurso in ("Operação manual", "Bancada de montagem"):
-            recurso = "Bancada de montagem manual"
-        qtd_necessaria = mapa_qtd_bom.get(codigo_comp, 0.0) * float(demanda_conjuntos)
-        preparacao_min = float(proc[6] or 0)
-        ciclo_min = float(proc[7] or 0)
-        carga = preparacao_min + ciclo_min * qtd_necessaria
-        if carga > 0:
-            carga_por_recurso[recurso] = carga_por_recurso.get(recurso, 0.0) + carga
-
-    linhas_dimensionamento = []
-    trabalhadores_necessarios = 0
-    capacidade_viavel = True
-    for recurso, carga in carga_por_recurso.items():
-        disponiveis = int(recursos.get(recurso, 1))
-        maquinas_teoricas = math.ceil(carga / minutos_turno) if minutos_turno else 0
-        trabalhadores_recurso = maquinas_teoricas
-        trabalhadores_necessarios += trabalhadores_recurso
-        carga_percentual = (carga / (disponiveis * minutos_turno) * 100) if disponiveis > 0 and minutos_turno > 0 else (100.0 if carga > 0 else 0.0)
-        atende = disponiveis > 0 and carga <= disponiveis * minutos_turno
-        if not atende:
-            capacidade_viavel = False
-        linhas_dimensionamento.append({
-            "Recurso": recurso,
-            "Carga necessária (h)": round(carga / 60.0, 2),
-            "Máquinas disponíveis": disponiveis,
-            "Máquinas necessárias": maquinas_teoricas,
-            "Trabalhadores estimados": trabalhadores_recurso,
-            "Ocupação da capacidade (%)": round(carga_percentual, 1),
-            "Capacidade": "Atende" if atende else "Gargalo"
-        })
-
-    if linhas_dimensionamento:
-        df_dim = pd.DataFrame(linhas_dimensionamento)
-        exibir_tabela_centralizada(df_dim, use_container_width=True, hide_index=True)
-        if capacidade_viavel:
-            st.success("A carga calculada cabe na capacidade instalada informada.")
-        else:
-            st.warning(
-                "Há pelo menos um recurso com carga superior à capacidade disponível. "
-                "Aumente o prazo/turnos, reduza a demanda ou reavalie os tempos e a quantidade de máquinas."
-            )
-    else:
-        st.warning(
-            "Não há processos com tempos cadastrados para dimensionar a equipe. "
-            "Cadastre as operações, máquinas e tempos na aba Processos de Fabricação."
-        )
-
-    custo_mao_obra_turno = trabalhadores_necessarios * custo_diario_trabalhador
-    total_custos_rateio = total_custos_adicionais + custo_mao_obra_turno
-    custo_adicional_por_peca = total_custos_rateio / max(float(demanda_conjuntos), 1.0)
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Trabalhadores estimados", f"{trabalhadores_necessarios}")
-    c2.metric("Mão de obra por turno", moeda(custo_mao_obra_turno))
-    c3.metric("Custos adicionais + mão de obra por grampo", moeda(custo_adicional_por_peca))
-    st.info(
-        f"Rateio: ({moeda(total_custos_adicionais)} de custos adicionais + "
-        f"{moeda(custo_mao_obra_turno)} de mão de obra) ÷ "
-        f"{demanda_conjuntos:,.0f} grampos = **{moeda(custo_adicional_por_peca)} por grampo**."
-    )
-    st.caption(
-        "Premissas: salário mensal convertido em custo por dia trabalhado; "
-        "um trabalhador por máquina teoricamente necessária; quando a necessidade superar os recursos disponíveis, o cenário é sinalizado como inviável; "
-        "uma preparação por operação e por turno. O dimensionamento depende dos tempos "
-        "cadastrados e deve ser validado com o método real de trabalho."
-    )
 
 # DIAGNÓSTICO AUTOMÁTICO DE GARGALOS
 elif pagina == "Análise e Viabilidade" and secao_analise == "Diagnóstico de Gargalos":
@@ -3135,7 +3030,6 @@ elif pagina == "Análise e Viabilidade" and secao_analise == "Diagnóstico de Ga
                 "O modelo não considera simultaneidade de tarefas, operadores compartilhados, refugo, retrabalho ou filas entre postos. "
                 "A capacidade é uma estimativa e deve ser validada por cronometragem no processo real."
             )
-
 
 # CONCLUSÃO TÉCNICA
 elif pagina == "Análise e Viabilidade" and secao_analise == "Conclusão Técnica":
