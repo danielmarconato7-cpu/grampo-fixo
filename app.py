@@ -1242,7 +1242,7 @@ if pagina == "Apresentação":
         linhas_composicao_ap.append({
             "Código": codigo_ap,
             "Componente": nome_ap,
-            "Material": mat_ap[2] if mat_ap else "Não cadastrado",
+            "Material": mat_ap[2] if mat_ap else "Aço ABNT 1010/20",
             "Dimensão do blank": mat_ap[3] if mat_ap else "—",
             "Quantidade por grampo": float(qtd_ap or 0),
             "Estratégia": estrategia_ap,
@@ -1307,8 +1307,8 @@ if pagina == "Apresentação":
             },
         )
         t1, t2 = st.columns(2)
-        t1.metric("Ciclo estimado por grampo", f"{ciclo_unit_ap:.2f} min")
-        t2.metric("Preparação total cadastrada", f"{preparacao_turno_ap:.2f} min")
+        t1.metric("Ciclo estimado por Fabricação do grampo", f"{ciclo_unit_ap:.2f} min")
+        t2.metric("Preparação total de Máquina cadastrada", f"{preparacao_turno_ap:.2f} min")
         st.caption(
             "A preparação é cadastrada como tempo total de lote/turno e não foi somada "
             "ao ciclo unitário. O tempo calculado representa a soma das operações "
@@ -2972,197 +2972,31 @@ elif pagina == "Custos" and secao_custos == "Custo Total e Formação de Preço"
     custos_por_codigo = {c[0]: c for c in custos}
     materiais_por_componente = {m[1]: m for m in materiais if m[1]}
 
-    st.subheader("1. Custos dos materiais e componentes")
-    st.caption(
-        "Consulte a composição resumida e selecione um componente para editar seus custos. "
-        "Os campos completos ficam no formulário, evitando uma tabela excessivamente larga."
-    )
+    # Navegação horizontal dos quatro tópicos de custos
+    tab_materiais, tab_adicionais, tab_custo_grampo, tab_revenda = st.tabs([
+        "① Materiais e componentes",
+        "② Custos adicionais",
+        "③ Custo do grampo",
+        "④ Preço de revenda"
+    ])
 
-    linhas_resumo_custos = []
-    linhas_editor_completas = []
-    for comp in componentes:
-        codigo, nome, qtd_por_grampo, estrategia = comp[:4]
-        reg = custos_por_codigo.get(codigo)
-        mat = materiais_por_componente.get(codigo)
-        auto = custo_materia_prima_automatico(codigo) if estrategia == "Fabricar" else None
-        materia_salva = float(reg[3] or 0) if reg else 0.0
-        if materia_salva <= 0 and auto:
-            materia_salva = float(auto["custo"])
-        mao = float(reg[4] or 0) if reg else 0.0
-        maquina = float(reg[5] or 0) if reg else 0.0
-        ferramentas = float(reg[6] or 0) if reg else 0.0
-        perdas = float(reg[7] or 0) if reg else 0.0
-        compra = float(reg[8] or 0) if reg else 0.0
-        frete = float(reg[9] or 0) if reg else 0.0
-        inspecao = float(reg[10] or 0) if reg else 0.0
-        custo_fab_prev = materia_salva * (1 + perdas / 100.0) + mao + maquina + ferramentas
-        custo_compra_prev = compra + frete + inspecao
-        custo_adotado_prev = custo_fab_prev if estrategia == "Fabricar" else custo_compra_prev
-        linhas_resumo_custos.append({
-            "Componente": nome,
-            "Estratégia": estrategia,
-            "Fabricar (R$/un)": custo_fab_prev,
-            "Comprar/terceirizar (R$/un)": custo_compra_prev,
-            "Custo adotado (R$/un)": custo_adotado_prev,
-        })
-        linhas_editor_completas.append({
-            "Código": codigo,
-            "Componente": nome,
-            "Material": mat[2] if mat else "Não cadastrado",
-            "Estratégia": estrategia,
-            "Qtd./grampo": float(qtd_por_grampo or 0),
-            "Matéria-prima (R$)": materia_salva,
-            "Mão de obra (R$)": mao,
-            "Máquina (R$)": maquina,
-            "Ferramentas (R$)": ferramentas,
-            "Perdas (%)": perdas,
-            "Preço compra/terceiro (R$)": compra,
-            "Frete (R$)": frete,
-            "Inspeção (R$)": inspecao,
-        })
-
-    df_custos_editavel = pd.DataFrame(linhas_editor_completas)
-    if linhas_resumo_custos:
-        exibir_tabela_centralizada(
-            pd.DataFrame(linhas_resumo_custos),
-            use_container_width=True,
-            hide_index=True,
-            column_config={
-                "Fabricar (R$/un)": st.column_config.NumberColumn(format="R$ %.2f", alignment="center"),
-                "Comprar/terceirizar (R$/un)": st.column_config.NumberColumn(format="R$ %.2f", alignment="center"),
-                "Custo adotado (R$/un)": st.column_config.NumberColumn(format="R$ %.2f", alignment="center"),
-            }
+    with tab_materiais:
+        st.subheader("1. Custos dos materiais e componentes")
+        st.caption(
+            "Consulte a composição resumida e selecione um componente para editar seus custos. "
+            "Os campos completos ficam no formulário, evitando uma tabela excessivamente larga."
         )
-
-        opcoes_custos = {f"{c[0]} — {c[1]}": c for c in componentes}
-        escolha_custo = st.selectbox(
-            "Componente para editar", list(opcoes_custos), key="componente_custo_edicao_principal"
-        )
-        comp_edicao = opcoes_custos[escolha_custo]
-        codigo_ed, nome_ed = comp_edicao[0], comp_edicao[1]
-        reg_ed = custos_por_codigo.get(codigo_ed)
-        auto_ed = custo_materia_prima_automatico(codigo_ed) if comp_edicao[3] == "Fabricar" else None
-        materia_ed_padrao = float(reg_ed[3] or 0) if reg_ed else 0.0
-        if materia_ed_padrao <= 0 and auto_ed:
-            materia_ed_padrao = float(auto_ed["custo"])
-        valores_ed = [
-            materia_ed_padrao,
-            float(reg_ed[4] or 0) if reg_ed else 0.0,
-            float(reg_ed[5] or 0) if reg_ed else 0.0,
-            float(reg_ed[6] or 0) if reg_ed else 0.0,
-            float(reg_ed[7] or 0) if reg_ed else 0.0,
-            float(reg_ed[8] or 0) if reg_ed else 0.0,
-            float(reg_ed[9] or 0) if reg_ed else 0.0,
-            float(reg_ed[10] or 0) if reg_ed else 0.0,
-        ]
-        with st.expander(f"Editar custos de {nome_ed}", expanded=False):
-            with st.form(f"form_custo_componente_{codigo_ed}"):
-                st.markdown("**Custos de fabricação interna (R$/peça)**")
-                c1, c2 = st.columns(2)
-                materia_ed = c1.number_input("Matéria-prima", min_value=0.0, value=valores_ed[0], format="%.4f", key=f"custo_mat_{codigo_ed}")
-                mao_ed = c1.number_input("Mão de obra direta", min_value=0.0, value=valores_ed[1], format="%.4f", key=f"custo_mao_{codigo_ed}")
-                maquina_ed = c1.number_input("Máquina e energia", min_value=0.0, value=valores_ed[2], format="%.4f", key=f"custo_maq_{codigo_ed}")
-                ferramentas_ed = c1.number_input("Ferramentas", min_value=0.0, value=valores_ed[3], format="%.4f", key=f"custo_ferr_{codigo_ed}")
-                perdas_ed = c1.number_input("Perdas de matéria-prima (%)", min_value=0.0, max_value=100.0, value=valores_ed[4], format="%.2f", key=f"custo_perdas_{codigo_ed}")
-                st.markdown("**Custos de compra ou terceirização (R$/peça)**")
-                compra_ed = c2.number_input("Preço do fornecedor", min_value=0.0, value=valores_ed[5], format="%.4f", key=f"custo_compra_{codigo_ed}")
-                frete_ed = c2.number_input("Frete rateado", min_value=0.0, value=valores_ed[6], format="%.4f", key=f"custo_frete_{codigo_ed}")
-                inspecao_ed = c2.number_input("Inspeção/recebimento", min_value=0.0, value=valores_ed[7], format="%.4f", key=f"custo_inspecao_{codigo_ed}")
-                if st.form_submit_button("Salvar custos do componente", type="primary"):
-                    try:
-                        salvar_custos(
-                            codigo_ed, materia_ed, mao_ed, maquina_ed,
-                            ferramentas_ed, perdas_ed, compra_ed, frete_ed, inspecao_ed
-                        )
-                        st.success(f"Custos de {nome_ed} atualizados.")
-                        st.rerun()
-                    except (ValueError, sqlite3.Error) as erro:
-                        st.error(f"Não foi possível salvar os custos: {erro}")
-
-    # Os cálculos abaixo usam os valores atuais cadastrados, após o salvamento do formulário.
-    df_editado = df_custos_editavel.copy()
-
-    st.divider()
-    st.subheader("2. Custos adicionais da produção")
-    st.caption("Cadastre despesas indiretas do turno, como energia, aluguel, manutenção e outros custos.")
-    custos_extra = listar_custos_adicionais()
-
-    with st.form("form_novo_custo_adicional_unificado", clear_on_submit=True):
-        c1, c2 = st.columns([2, 1])
-        descricao_extra = c1.text_input("Descrição do custo adicional")
-        valor_extra = c2.number_input(
-            "Valor por turno (R$)", min_value=0.0, value=0.0, step=10.0, format="%.2f"
-        )
-        if st.form_submit_button("Adicionar custo adicional"):
-            try:
-                cadastrar_custo_adicional(descricao_extra, valor_extra)
-                st.success("Custo adicional cadastrado.")
-                st.rerun()
-            except ValueError as erro:
-                st.error(str(erro))
-
-    custos_extra = listar_custos_adicionais()
-    if custos_extra:
-        df_extra = pd.DataFrame([
-            {"Descrição": item[1], "Custo por turno (R$)": float(item[2] or 0)}
-            for item in custos_extra
-        ])
-        exibir_tabela_centralizada(df_extra, use_container_width=True, hide_index=True)
-        opcoes_extra = {f'#{item[0]} — {item[1]}': item for item in custos_extra}
-        escolha_extra = st.selectbox(
-            "Custo adicional para editar ou excluir",
-            list(opcoes_extra),
-            key="custo_extra_unificado_selecao"
-        )
-        item_extra = opcoes_extra[escolha_extra]
-        with st.expander("Editar ou excluir custo adicional"):
-            with st.form(f"form_editar_extra_unificado_{item_extra[0]}"):
-                descricao_edit = st.text_input("Descrição", value=item_extra[1])
-                valor_edit = st.number_input(
-                    "Valor por turno (R$)", min_value=0.0,
-                    value=float(item_extra[2] or 0), step=10.0, format="%.2f"
-                )
-                if st.form_submit_button("Salvar custo adicional"):
-                    try:
-                        atualizar_custo_adicional(item_extra[0], descricao_edit, valor_edit)
-                        st.success("Custo adicional atualizado.")
-                        st.rerun()
-                    except ValueError as erro:
-                        st.error(str(erro))
-            confirmar_extra = st.checkbox(
-                "Confirmo a exclusão deste custo adicional",
-                key=f"confirmar_excluir_extra_unificado_{item_extra[0]}"
-            )
-            if st.button(
-                "Excluir custo adicional",
-                disabled=not confirmar_extra,
-                key=f"excluir_extra_unificado_{item_extra[0]}"
-            ):
-                excluir_custo_adicional(item_extra[0])
-                st.success("Custo adicional excluído.")
-                st.rerun()
-    else:
-        st.info("Nenhum custo adicional cadastrado.")
-
-    total_custos_adicionais = sum(float(item[2] or 0) for item in custos_extra)
-    custo_indireto_unitario = total_custos_adicionais / max(float(demanda_conjuntos), 1.0)
-
-    st.divider()
-    st.subheader("3. Custo de fabricação de um Grampo C")
-    detalhes_custos = []
-    total_componentes_unitario = 0.0
-
-    # Usa os valores editados nesta execução para que os totais sejam atualizados imediatamente.
-    mapa_editado = {
-        str(linha["Código"]): linha for _, linha in df_editado.iterrows()
-    } if not df_custos_editavel.empty else {}
-
-    for comp in componentes:
-        codigo, nome, qtd_por_grampo, estrategia = comp[:4]
-        linha = mapa_editado.get(codigo)
-        if linha is None:
+    
+        linhas_resumo_custos = []
+        linhas_editor_completas = []
+        for comp in componentes:
+            codigo, nome, qtd_por_grampo, estrategia = comp[:4]
             reg = custos_por_codigo.get(codigo)
-            materia = float(reg[3] or 0) if reg else 0.0
+            mat = materiais_por_componente.get(codigo)
+            auto = custo_materia_prima_automatico(codigo) if estrategia == "Fabricar" else None
+            materia_salva = float(reg[3] or 0) if reg else 0.0
+            if materia_salva <= 0 and auto:
+                materia_salva = float(auto["custo"])
             mao = float(reg[4] or 0) if reg else 0.0
             maquina = float(reg[5] or 0) if reg else 0.0
             ferramentas = float(reg[6] or 0) if reg else 0.0
@@ -3170,106 +3004,285 @@ elif pagina == "Custos" and secao_custos == "Custo Total e Formação de Preço"
             compra = float(reg[8] or 0) if reg else 0.0
             frete = float(reg[9] or 0) if reg else 0.0
             inspecao = float(reg[10] or 0) if reg else 0.0
+            custo_fab_prev = materia_salva * (1 + perdas / 100.0) + mao + maquina + ferramentas
+            custo_compra_prev = compra + frete + inspecao
+            custo_adotado_prev = custo_fab_prev if estrategia == "Fabricar" else custo_compra_prev
+            linhas_resumo_custos.append({
+                "Componente": nome,
+                "Estratégia": estrategia,
+                "Fabricar (R$/un)": custo_fab_prev,
+                "Comprar/terceirizar (R$/un)": custo_compra_prev,
+                "Custo adotado (R$/un)": custo_adotado_prev,
+            })
+            linhas_editor_completas.append({
+                "Código": codigo,
+                "Componente": nome,
+                "Material": mat[2] if mat else "Não cadastrado",
+                "Estratégia": estrategia,
+                "Qtd./grampo": float(qtd_por_grampo or 0),
+                "Matéria-prima (R$)": materia_salva,
+                "Mão de obra (R$)": mao,
+                "Máquina (R$)": maquina,
+                "Ferramentas (R$)": ferramentas,
+                "Perdas (%)": perdas,
+                "Preço compra/terceiro (R$)": compra,
+                "Frete (R$)": frete,
+                "Inspeção (R$)": inspecao,
+            })
+    
+        df_custos_editavel = pd.DataFrame(linhas_editor_completas)
+        if linhas_resumo_custos:
+            exibir_tabela_centralizada(
+                pd.DataFrame(linhas_resumo_custos),
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "Fabricar (R$/un)": st.column_config.NumberColumn(format="R$ %.2f", alignment="center"),
+                    "Comprar/terceirizar (R$/un)": st.column_config.NumberColumn(format="R$ %.2f", alignment="center"),
+                    "Custo adotado (R$/un)": st.column_config.NumberColumn(format="R$ %.2f", alignment="center"),
+                }
+            )
+    
+            opcoes_custos = {f"{c[0]} — {c[1]}": c for c in componentes}
+            escolha_custo = st.selectbox(
+                "Componente para editar", list(opcoes_custos), key="componente_custo_edicao_principal"
+            )
+            comp_edicao = opcoes_custos[escolha_custo]
+            codigo_ed, nome_ed = comp_edicao[0], comp_edicao[1]
+            reg_ed = custos_por_codigo.get(codigo_ed)
+            auto_ed = custo_materia_prima_automatico(codigo_ed) if comp_edicao[3] == "Fabricar" else None
+            materia_ed_padrao = float(reg_ed[3] or 0) if reg_ed else 0.0
+            if materia_ed_padrao <= 0 and auto_ed:
+                materia_ed_padrao = float(auto_ed["custo"])
+            valores_ed = [
+                materia_ed_padrao,
+                float(reg_ed[4] or 0) if reg_ed else 0.0,
+                float(reg_ed[5] or 0) if reg_ed else 0.0,
+                float(reg_ed[6] or 0) if reg_ed else 0.0,
+                float(reg_ed[7] or 0) if reg_ed else 0.0,
+                float(reg_ed[8] or 0) if reg_ed else 0.0,
+                float(reg_ed[9] or 0) if reg_ed else 0.0,
+                float(reg_ed[10] or 0) if reg_ed else 0.0,
+            ]
+            with st.expander(f"Editar custos de {nome_ed}", expanded=False):
+                with st.form(f"form_custo_componente_{codigo_ed}"):
+                    st.markdown("**Custos de fabricação interna (R$/peça)**")
+                    c1, c2 = st.columns(2)
+                    materia_ed = c1.number_input("Matéria-prima", min_value=0.0, value=valores_ed[0], format="%.4f", key=f"custo_mat_{codigo_ed}")
+                    mao_ed = c1.number_input("Mão de obra direta", min_value=0.0, value=valores_ed[1], format="%.4f", key=f"custo_mao_{codigo_ed}")
+                    maquina_ed = c1.number_input("Máquina e energia", min_value=0.0, value=valores_ed[2], format="%.4f", key=f"custo_maq_{codigo_ed}")
+                    ferramentas_ed = c1.number_input("Ferramentas", min_value=0.0, value=valores_ed[3], format="%.4f", key=f"custo_ferr_{codigo_ed}")
+                    perdas_ed = c1.number_input("Perdas de matéria-prima (%)", min_value=0.0, max_value=100.0, value=valores_ed[4], format="%.2f", key=f"custo_perdas_{codigo_ed}")
+                    st.markdown("**Custos de compra ou terceirização (R$/peça)**")
+                    compra_ed = c2.number_input("Preço do fornecedor", min_value=0.0, value=valores_ed[5], format="%.4f", key=f"custo_compra_{codigo_ed}")
+                    frete_ed = c2.number_input("Frete rateado", min_value=0.0, value=valores_ed[6], format="%.4f", key=f"custo_frete_{codigo_ed}")
+                    inspecao_ed = c2.number_input("Inspeção/recebimento", min_value=0.0, value=valores_ed[7], format="%.4f", key=f"custo_inspecao_{codigo_ed}")
+                    if st.form_submit_button("Salvar custos do componente", type="primary"):
+                        try:
+                            salvar_custos(
+                                codigo_ed, materia_ed, mao_ed, maquina_ed,
+                                ferramentas_ed, perdas_ed, compra_ed, frete_ed, inspecao_ed
+                            )
+                            st.success(f"Custos de {nome_ed} atualizados.")
+                            st.rerun()
+                        except (ValueError, sqlite3.Error) as erro:
+                            st.error(f"Não foi possível salvar os custos: {erro}")
+    
+        # Os cálculos abaixo usam os valores atuais cadastrados, após o salvamento do formulário.
+        df_editado = df_custos_editavel.copy()
+    
+
+    with tab_adicionais:
+        st.subheader("2. Custos adicionais da produção")
+        st.caption("Cadastre despesas indiretas do turno, como energia, aluguel, manutenção e outros custos.")
+        custos_extra = listar_custos_adicionais()
+    
+        with st.form("form_novo_custo_adicional_unificado", clear_on_submit=True):
+            c1, c2 = st.columns([2, 1])
+            descricao_extra = c1.text_input("Descrição do custo adicional")
+            valor_extra = c2.number_input(
+                "Valor por turno (R$)", min_value=0.0, value=0.0, step=10.0, format="%.2f"
+            )
+            if st.form_submit_button("Adicionar custo adicional"):
+                try:
+                    cadastrar_custo_adicional(descricao_extra, valor_extra)
+                    st.success("Custo adicional cadastrado.")
+                    st.rerun()
+                except ValueError as erro:
+                    st.error(str(erro))
+    
+        custos_extra = listar_custos_adicionais()
+        if custos_extra:
+            df_extra = pd.DataFrame([
+                {"Descrição": item[1], "Custo por turno (R$)": float(item[2] or 0)}
+                for item in custos_extra
+            ])
+            exibir_tabela_centralizada(df_extra, use_container_width=True, hide_index=True)
+            opcoes_extra = {f'#{item[0]} — {item[1]}': item for item in custos_extra}
+            escolha_extra = st.selectbox(
+                "Custo adicional para editar ou excluir",
+                list(opcoes_extra),
+                key="custo_extra_unificado_selecao"
+            )
+            item_extra = opcoes_extra[escolha_extra]
+            with st.expander("Editar ou excluir custo adicional"):
+                with st.form(f"form_editar_extra_unificado_{item_extra[0]}"):
+                    descricao_edit = st.text_input("Descrição", value=item_extra[1])
+                    valor_edit = st.number_input(
+                        "Valor por turno (R$)", min_value=0.0,
+                        value=float(item_extra[2] or 0), step=10.0, format="%.2f"
+                    )
+                    if st.form_submit_button("Salvar custo adicional"):
+                        try:
+                            atualizar_custo_adicional(item_extra[0], descricao_edit, valor_edit)
+                            st.success("Custo adicional atualizado.")
+                            st.rerun()
+                        except ValueError as erro:
+                            st.error(str(erro))
+                confirmar_extra = st.checkbox(
+                    "Confirmo a exclusão deste custo adicional",
+                    key=f"confirmar_excluir_extra_unificado_{item_extra[0]}"
+                )
+                if st.button(
+                    "Excluir custo adicional",
+                    disabled=not confirmar_extra,
+                    key=f"excluir_extra_unificado_{item_extra[0]}"
+                ):
+                    excluir_custo_adicional(item_extra[0])
+                    st.success("Custo adicional excluído.")
+                    st.rerun()
         else:
-            materia = float(linha["Matéria-prima (R$)"] or 0)
-            mao = float(linha["Mão de obra (R$)"] or 0)
-            maquina = float(linha["Máquina (R$)"] or 0)
-            ferramentas = float(linha["Ferramentas (R$)"] or 0)
-            perdas = float(linha["Perdas (%)"] or 0)
-            compra = float(linha["Preço compra/terceiro (R$)"] or 0)
-            frete = float(linha["Frete (R$)"] or 0)
-            inspecao = float(linha["Inspeção (R$)"] or 0)
+            st.info("Nenhum custo adicional cadastrado.")
+    
+        total_custos_adicionais = sum(float(item[2] or 0) for item in custos_extra)
+        custo_indireto_unitario = total_custos_adicionais / max(float(demanda_conjuntos), 1.0)
+    
 
-        if estrategia in ("Comprar", "Terceirizar"):
-            custo_material_unitario = compra + frete + inspecao
-            custo_fabricacao_adicional = 0.0
-            custo_unitario = custo_material_unitario
-            descricao_custo = "Aquisição/terceirização"
-        else:
-            custo_material_unitario = materia * (1 + perdas / 100.0)
-            custo_fabricacao_adicional = mao + maquina + ferramentas
-            custo_unitario = custo_material_unitario + custo_fabricacao_adicional
-            descricao_custo = "Matéria-prima + fabricação"
+    with tab_custo_grampo:
+        st.subheader("3. Custo de fabricação de um Grampo C")
+        detalhes_custos = []
+        total_componentes_unitario = 0.0
+    
+        # Usa os valores editados nesta execução para que os totais sejam atualizados imediatamente.
+        mapa_editado = {
+            str(linha["Código"]): linha for _, linha in df_editado.iterrows()
+        } if not df_custos_editavel.empty else {}
+    
+        for comp in componentes:
+            codigo, nome, qtd_por_grampo, estrategia = comp[:4]
+            linha = mapa_editado.get(codigo)
+            if linha is None:
+                reg = custos_por_codigo.get(codigo)
+                materia = float(reg[3] or 0) if reg else 0.0
+                mao = float(reg[4] or 0) if reg else 0.0
+                maquina = float(reg[5] or 0) if reg else 0.0
+                ferramentas = float(reg[6] or 0) if reg else 0.0
+                perdas = float(reg[7] or 0) if reg else 0.0
+                compra = float(reg[8] or 0) if reg else 0.0
+                frete = float(reg[9] or 0) if reg else 0.0
+                inspecao = float(reg[10] or 0) if reg else 0.0
+            else:
+                materia = float(linha["Matéria-prima (R$)"] or 0)
+                mao = float(linha["Mão de obra (R$)"] or 0)
+                maquina = float(linha["Máquina (R$)"] or 0)
+                ferramentas = float(linha["Ferramentas (R$)"] or 0)
+                perdas = float(linha["Perdas (%)"] or 0)
+                compra = float(linha["Preço compra/terceiro (R$)"] or 0)
+                frete = float(linha["Frete (R$)"] or 0)
+                inspecao = float(linha["Inspeção (R$)"] or 0)
+    
+            if estrategia in ("Comprar", "Terceirizar"):
+                custo_material_unitario = compra + frete + inspecao
+                custo_fabricacao_adicional = 0.0
+                custo_unitario = custo_material_unitario
+                descricao_custo = "Aquisição/terceirização"
+            else:
+                custo_material_unitario = materia * (1 + perdas / 100.0)
+                custo_fabricacao_adicional = mao + maquina + ferramentas
+                custo_unitario = custo_material_unitario + custo_fabricacao_adicional
+                descricao_custo = "Matéria-prima + fabricação"
+    
+            quantidade = float(qtd_por_grampo or 0)
+            subtotal = quantidade * custo_unitario
+            total_componentes_unitario += subtotal
+            mat = materiais_por_componente.get(codigo)
+            detalhes_custos.append({
+                "Componente": nome,
+                "Material": mat[2] if mat else "Não cadastrado",
+                "Estratégia": estrategia,
+                "Quantidade/grampo": quantidade,
+                "Custo do material unitário (R$)": custo_material_unitario,
+                "Custo de fabricação adicional (R$)": custo_fabricacao_adicional,
+                "Custo unitário total (R$)": custo_unitario,
+                "Custo no grampo (R$)": subtotal
+            })
+    
+        if detalhes_custos:
+            exibir_tabela_centralizada(
+                pd.DataFrame(detalhes_custos),
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "Custo do material unitário (R$)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
+                    "Custo de fabricação adicional (R$)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
+                    "Custo unitário total (R$)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
+                    "Custo no grampo (R$)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center")
+                }
+            )
+    
+        custo_total_unitario = total_componentes_unitario + custo_indireto_unitario
+        custo_total_producao = custo_total_unitario * float(demanda_conjuntos)
+    
+        col1, col2, col3 = st.columns(3)
+        col1.metric("Materiais e componentes / grampo", moeda(total_componentes_unitario))
+        col2.metric("Custos adicionais rateados / grampo", moeda(custo_indireto_unitario))
+        col3.metric("Custo total de 1 Grampo C", moeda(custo_total_unitario))
+    
+        col1, col2 = st.columns(2)
+        col1.metric(f"Custo total de {demanda_conjuntos:,.0f} grampos", moeda(custo_total_producao))
+        col2.metric("Quantidade planejada", f"{demanda_conjuntos:,.0f} unidades")
+    
 
-        quantidade = float(qtd_por_grampo or 0)
-        subtotal = quantidade * custo_unitario
-        total_componentes_unitario += subtotal
-        mat = materiais_por_componente.get(codigo)
-        detalhes_custos.append({
-            "Componente": nome,
-            "Material": mat[2] if mat else "Não cadastrado",
-            "Estratégia": estrategia,
-            "Quantidade/grampo": quantidade,
-            "Custo do material unitário (R$)": custo_material_unitario,
-            "Custo de fabricação adicional (R$)": custo_fabricacao_adicional,
-            "Custo unitário total (R$)": custo_unitario,
-            "Custo no grampo (R$)": subtotal
-        })
-
-    if detalhes_custos:
-        exibir_tabela_centralizada(
-            pd.DataFrame(detalhes_custos),
-            use_container_width=True,
-            hide_index=True,
-            column_config={
-                "Custo do material unitário (R$)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Custo de fabricação adicional (R$)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Custo unitário total (R$)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Custo no grampo (R$)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center")
-            }
+    with tab_revenda:
+        st.subheader("4. Formação do preço de revenda e lucro")
+        margem_lucro = st.number_input(
+            "Porcentagem de lucro desejada sobre o custo (%)",
+            min_value=0.0,
+            max_value=1000.0,
+            value=float(obter_configuracao("margem_lucro_grampo", 30.0)),
+            step=1.0,
+            format="%.1f",
+            key="margem_lucro_grampo_unificado"
         )
-
-    custo_total_unitario = total_componentes_unitario + custo_indireto_unitario
-    custo_total_producao = custo_total_unitario * float(demanda_conjuntos)
-
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Materiais e componentes / grampo", moeda(total_componentes_unitario))
-    col2.metric("Custos adicionais rateados / grampo", moeda(custo_indireto_unitario))
-    col3.metric("Custo total de 1 Grampo C", moeda(custo_total_unitario))
-
-    col1, col2 = st.columns(2)
-    col1.metric(f"Custo total de {demanda_conjuntos:,.0f} grampos", moeda(custo_total_producao))
-    col2.metric("Quantidade planejada", f"{demanda_conjuntos:,.0f} unidades")
-
-    st.divider()
-    st.subheader("4. Formação do preço de revenda e lucro")
-    margem_lucro = st.number_input(
-        "Porcentagem de lucro desejada sobre o custo (%)",
-        min_value=0.0,
-        max_value=1000.0,
-        value=float(obter_configuracao("margem_lucro_grampo", 30.0)),
-        step=1.0,
-        format="%.1f",
-        key="margem_lucro_grampo_unificado"
-    )
-    preco_revenda_unitario = custo_total_unitario * (1 + margem_lucro / 100.0)
-    lucro_unitario = preco_revenda_unitario - custo_total_unitario
-    preco_revenda_total = preco_revenda_unitario * float(demanda_conjuntos)
-    lucro_total = lucro_unitario * float(demanda_conjuntos)
-
-    if st.button("Salvar porcentagem de lucro", key="salvar_margem_lucro_grampo"):
-        salvar_configuracao("margem_lucro_grampo", margem_lucro)
-        st.success("Porcentagem de lucro salva.")
-        st.rerun()
-
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Preço de revenda por grampo", moeda(preco_revenda_unitario))
-    c2.metric("Lucro por grampo", moeda(lucro_unitario))
-    c3.metric("Lucro percentual", f"{margem_lucro:.1f}%")
-
-    c1, c2 = st.columns(2)
-    c1.metric("Preço de revenda da produção total", moeda(preco_revenda_total))
-    c2.metric("Lucro estimado da produção total", moeda(lucro_total))
-
-    st.info(
-        f"Preço de revenda = custo total unitário ({moeda(custo_total_unitario)}) "
-        f"+ lucro de {margem_lucro:.1f}% ({moeda(lucro_unitario)})."
-    )
-    st.caption(
-        "O custo total considera os custos cadastrados para cada componente e o rateio dos custos "
-        "adicionais por turno pela quantidade planejada. O preço sugerido não inclui impostos, "
-        "comissões ou taxas que não tenham sido cadastrados."
-    )
+        preco_revenda_unitario = custo_total_unitario * (1 + margem_lucro / 100.0)
+        lucro_unitario = preco_revenda_unitario - custo_total_unitario
+        preco_revenda_total = preco_revenda_unitario * float(demanda_conjuntos)
+        lucro_total = lucro_unitario * float(demanda_conjuntos)
+    
+        if st.button("Salvar porcentagem de lucro", key="salvar_margem_lucro_grampo"):
+            salvar_configuracao("margem_lucro_grampo", margem_lucro)
+            st.success("Porcentagem de lucro salva.")
+            st.rerun()
+    
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Preço de revenda por grampo", moeda(preco_revenda_unitario))
+        c2.metric("Lucro por grampo", moeda(lucro_unitario))
+        c3.metric("Lucro percentual", f"{margem_lucro:.1f}%")
+    
+        c1, c2 = st.columns(2)
+        c1.metric("Preço de revenda da produção total", moeda(preco_revenda_total))
+        c2.metric("Lucro estimado da produção total", moeda(lucro_total))
+    
+        st.info(
+            f"Preço de revenda = custo total unitário ({moeda(custo_total_unitario)}) "
+            f"+ lucro de {margem_lucro:.1f}% ({moeda(lucro_unitario)})."
+        )
+        st.caption(
+            "O custo total considera os custos cadastrados para cada componente e o rateio dos custos "
+            "adicionais por turno pela quantidade planejada. O preço sugerido não inclui impostos, "
+            "comissões ou taxas que não tenham sido cadastrados."
+        )
+    
 
 # CENÁRIOS E VIABILIDADE ECONÔMICA
 elif pagina == "Análise e Viabilidade" and secao_analise == "Cenários e Viabilidade":
