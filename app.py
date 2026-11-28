@@ -1271,7 +1271,7 @@ if pagina == "Apresentação":
     preparacao_turno_ap = sum(float(p[6] or 0) for p in processos_ap)
 
     st.divider()
-    st.subheader("2. Roteiro e tempo de produção")
+    st.subheader("2. Roteiro e Tempo de Produção")
     if processos_ap:
         linhas_tempo_ap = []
         for p_ap in processos_ap:
@@ -1338,7 +1338,7 @@ elif pagina == "Dashboard":
     with topo_imagem:
         st.image(BytesIO(base64.b64decode(LOGO_FDDS_B64)), width=390)
 
-    cabecalho("Painel geral", "Indicadores principais e situação atual dos cadastros.")
+    cabecalho("Painel Geral", "Indicadores principais e situação atual dos cadastros.")
     total_pecas = sum(float(c[2] or 0) for c in componentes)
     c1, c2, c3 = st.columns(3)
     c1.metric("Demanda diária", f"{numero(demanda_conjuntos, 0)} grampos")
@@ -1346,7 +1346,7 @@ elif pagina == "Dashboard":
     c3.metric("Peças necessárias por dia", numero(total_pecas * demanda_conjuntos, 0))
 
     st.divider()
-    st.subheader("Estrutura do produto")
+    st.subheader("Estrutura do Produto")
     if componentes:
         st.caption("Composição cadastrada para um Grampo Fixo e estratégia atual de cada componente.")
         tabela_estrutura = dataframe_componentes(componentes)
@@ -1392,7 +1392,7 @@ elif pagina == "Dashboard":
         st.info("Cadastre os componentes para visualizar a estrutura do produto.")
 
     st.divider()
-    st.subheader("Situação dos cadastros")
+    st.subheader("Situação dos Cadastros")
     qtd_processos = len(processos)
     qtd_cotacoes = len(listar_cotacoes())
     qtd_ordens = len(listar_ordens())
@@ -2045,7 +2045,7 @@ elif pagina == "Processos e Layout" and secao_processos == "Layout e Fluxo":
         "Representação funcional para planejar o processo mantendo como referência a organização física existente no SENAI."
     )
 
-    st.subheader("Recursos considerados na atividade")
+    st.subheader("Recursos Considerados na Atividade")
     recursos_layout = pd.DataFrame([
         ["Usinagem — torneamento", "Torno convencional", 8],
         ["Usinagem — fresamento", "Fresadora convencional", 6],
@@ -2054,7 +2054,7 @@ elif pagina == "Processos e Layout" and secao_processos == "Layout e Fluxo":
     ], columns=["Setor", "Recurso", "Quantidade disponível"])
     exibir_tabela_centralizada(recursos_layout, use_container_width=True, hide_index=True)
 
-    st.subheader("Setores do fluxo produtivo")
+    st.subheader("Setores do Fluxo Produtivo")
     st.markdown("""
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
       <div style="border:1px solid rgba(120,140,170,.35);border-radius:12px;padding:14px;">
@@ -2078,40 +2078,6 @@ elif pagina == "Processos e Layout" and secao_processos == "Layout e Fluxo":
     </div>
     """, unsafe_allow_html=True)
 
-    st.subheader("Fluxo proposto dos componentes")
-    st.markdown(
-        "**Recebimento dos blanks → estoque identificado → operações de usinagem "
-        "(torneamento/fresamento/furação conforme o componente) → inspeção intermediária "
-        "→ estoque em processo → montagem manual → inspeção funcional final → produto acabado.**"
-    )
-    st.caption(
-        "O roteiro individual de cada componente deve ser cadastrado em Processos de Fabricação. "
-        "Não encaminhe todos os componentes obrigatoriamente a todas as máquinas: cada rota deve "
-        "conter somente operações justificadas pelo desenho cotado e pelo conjunto físico."
-    )
-
-    st.subheader("Sequência preliminar de montagem")
-    st.warning(
-        "Sequência indicativa para organizar a discussão; confirmar a ordem, os ajustes e a fixação "
-        "no conjunto físico antes de tratá-la como procedimento definitivo."
-    )
-    st.markdown(
-        "1. Conferir corpo, parafuso, encosto móvel, manípulo e dois cabeços.\n"
-        "2. Montar o parafuso no corpo e verificar o movimento/engate da rosca.\n"
-        "3. Fixar o encosto móvel na extremidade do parafuso.\n"
-        "4. Instalar o manípulo transversal e os cabeços de retenção.\n"
-        "5. Verificar abertura, fechamento, alinhamento, aperto e funcionamento do grampo."
-    )
-
-    st.subheader("Critérios de organização do layout")
-    st.markdown(
-        "- Preservar corredores, acesso aos comandos e áreas de segurança das máquinas.\n"
-        "- Evitar cruzamento entre entrada de blanks, movimentação de peças em processo e saída de produto.\n"
-        "- Posicionar inspeção entre usinagem e montagem, além da inspeção final.\n"
-        "- Manter estoques intermediários pequenos e identificados para reduzir filas e mistura de lotes.\n"
-        "- Validar as distâncias e posições diretamente na planta física do SENAI."
-    )
-
 # PLANEJAMENTO MRP
 elif pagina == "Planejamento MRP":
 
@@ -2132,11 +2098,6 @@ elif pagina == "Planejamento MRP":
     with aba_bom:
 
         st.subheader("Lista de Materiais e necessidade de blanks — Grampo Fixo")
-        st.info(
-            "A imagem fornecida é uma vista 3D e não contém cotas. Os materiais e dimensões "
-            "cadastrados são referências preliminares: confirme-os no desenho técnico cotado "
-            "ou por medição antes de comprar matéria-prima."
-        )
 
         st.caption(
             "A BOM apresenta os componentes necessários para um conjunto. Para esta atividade, "
@@ -2321,14 +2282,6 @@ elif pagina == "Planejamento MRP":
                 df_materiais,
                 use_container_width=True,
                 hide_index=True
-            )
-
-            st.info(
-                f"Para atender à demanda de {numero(demanda_conjuntos, 0)} "
-                f"conjuntos por turno, serão necessárias "
-                f"{numero(total_pecas_turno, 0)} peças componentes, "
-                f"com peso estimado de {numero(peso_total_turno, 2)} kg "
-                f"de blanks destinados à fabricação interna."
             )
 
             st.caption(
