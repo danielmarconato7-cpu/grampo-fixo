@@ -2294,34 +2294,6 @@ elif pagina == "Planejamento MRP":
                 "A margem é arredondada para cima; estoques e perdas efetivas ainda não são descontados."
             )
 
-            st.subheader("Plano diário de aquisição de blanks")
-            st.caption(
-                "Use esta relação para solicitar blanks cortados ao fornecedor. "
-                "Confirme dimensões comerciais, sobremetal e especificação do material no desenho cotado."
-            )
-            plano_compra = []
-            for item in linhas_bom:
-                if item["Estratégia"] == "Fabricar":
-                    plano_compra.append({
-                        "Componente": item["Componente"],
-                        "Matéria-prima": item["Matéria-prima"],
-                        "Dimensão do blank": item["Dimensão do blank"],
-                        "Quantidade diária": item["Blanks/turno (com margem)"],
-                        "Fornecedor": item["Fornecedor"],
-                        "Validação": "Confirmar no desenho/cotação"
-                    })
-            if plano_compra:
-                exibir_tabela_centralizada(
-                    pd.DataFrame(plano_compra),
-                    use_container_width=True,
-                    hide_index=True
-                )
-            else:
-                st.info("Não há componentes definidos como Fabricar. Revise a estratégia para calcular a compra de blanks.")
-
-        else:
-            st.info("Cadastre os componentes na aba Produtos e BOM.")
-
     # =====================================================
     # ABA 2 — ORDENS DE FABRICAÇÃO
     # =====================================================
