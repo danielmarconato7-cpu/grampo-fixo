@@ -1052,9 +1052,10 @@ paginas = [
     "Dashboard",
     "Apresentação",
     "Processos e Layout",
-    "Planejamento MRP",
     "Custos",
-    "Administração"
+    "Administração",
+    "Planejamento MRP",
+    "Análise e Viabilidade"
 ]
 pagina = st.sidebar.selectbox(
     "Área do sistema", paginas, index=0, label_visibility="collapsed", key="menu_principal_site_v3"
@@ -1233,12 +1234,7 @@ if pagina == "Apresentação":
         "do preço de revenda ficam concentrados exclusivamente na página **Custos**."
     )
 
-    with conectar() as conn:
-        dados_materiais_ap = conn.execute("""
-        SELECT componente_codigo, material, dimensao
-        FROM materiais""").fetchall()
-
-    materiais_ap = {m[0]: m for m in dados_materiais_ap}
+    materiais_ap = {m[1]: m for m in materiais if m[1]}
     linhas_composicao_ap = []
     for comp_ap in componentes:
         codigo_ap, nome_ap, qtd_ap, estrategia_ap = comp_ap[:4]
@@ -1246,8 +1242,8 @@ if pagina == "Apresentação":
         linhas_composicao_ap.append({
             "Código": codigo_ap,
             "Componente": nome_ap,
-            "Material": mat_ap[1] if mat_ap else "Aço ABNT 1010/20",
-            "Dimensão do blank": mat_ap[2] if mat_ap else "—",
+            "Material": mat_ap[2] if mat_ap else "Aço ABNT 1010/20",
+            "Dimensão do blank": mat_ap[3] if mat_ap else "—",
             "Quantidade por grampo": float(qtd_ap or 0),
             "Estratégia": estrategia_ap,
         })
@@ -2044,43 +2040,85 @@ elif pagina == "Custos" and secao_custos == "Fabricar x Comprar":
 
 # LAYOUT E FLUXO
 elif pagina == "Processos e Layout" and secao_processos == "Layout e Fluxo":
-    cabecalho(
-        "Layout e Fluxo de Materiais",
-        "Representação funcional para planejar o processo mantendo como referência a organização física existente no SENAI."
-    )
+    cabecalho("Layout Industrial — Grampo Fixo", "Planta baixa esquemática com máquinas, corredores e fluxo de materiais.")
+    st.subheader("Planta baixa da produção")
+    st.caption("Vista superior conceitual, sem escala. Validar dimensões reais, áreas de segurança e circulação antes da implantação.")
 
-    st.subheader("Recursos Considerados na Atividade")
+    maquinas = []
+    def bloco(x, y, codigo, nome, fill="#dce5ee", stroke="#526579"):
+        maquinas.append(
+            f'<g transform="translate({x},{y})"><rect width="82" height="52" rx="6" fill="{fill}" stroke="{stroke}" stroke-width="2"/>'
+            f'<rect x="8" y="7" width="66" height="27" rx="3" fill="#f8fafc" stroke="#8293a5"/>'
+            f'<circle cx="21" cy="20" r="7" fill="#a8b8c8" stroke="#526579"/>'
+            f'<path d="M38 13h28v14H38z" fill="#bdcad7" stroke="#718397"/>'
+            f'<text x="41" y="45" text-anchor="middle" font-size="9" font-weight="700" fill="#263445">{codigo} · {nome}</text></g>'
+        )
+    for i in range(4):
+        bloco(175+i*100, 205, f"T{i+1:02}", "TORNO")
+        bloco(175+i*100, 325, f"T{i+5:02}", "TORNO")
+    for i in range(3):
+        bloco(680+i*105, 205, f"F{i+1:02}", "FRESA", "#e7e8f5", "#7777a0")
+        bloco(680+i*105, 325, f"F{i+4:02}", "FRESA", "#e7e8f5", "#7777a0")
+    for i in range(4):
+        bloco(1065+i*95, 265, f"FR{i+1:02}", "FURAÇÃO", "#e5efe7", "#668b70")
+    bancadas=[]
+    for i in range(5):
+        for row, code_id in [(625,i+1),(730,i+6)]:
+            x=180+i*108
+            bancadas.append(f'<g transform="translate({x},{row})"><rect width="88" height="45" rx="5" fill="#f4eadb" stroke="#9b7950" stroke-width="2"/><path d="M8 12h72M8 23h72M8 34h72" stroke="#c4a77f" stroke-width="2"/><text x="44" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#59452d">B{code_id:02} · MONT.</text></g>')
+
+    svg = f'''
+    <div style="width:100%;overflow-x:auto;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc">
+    <svg viewBox="0 0 1500 890" style="display:block;width:100%;min-width:900px;height:auto;font-family:Arial,sans-serif">
+    <defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#e8edf2"/></pattern><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L0 6L8 3z" fill="#1684c7"/></marker></defs>
+    <rect x="12" y="12" width="1476" height="866" rx="10" fill="url(#g)" stroke="#64748b" stroke-width="3"/>
+    <text x="42" y="52" font-size="22" font-weight="700" fill="#172b3e">LINHA DE PRODUÇÃO — GRAMPO FIXO</text>
+    <text x="42" y="76" font-size="12" fill="#64748b">PLANTA ESQUEMÁTICA · VISTA SUPERIOR · SEM ESCALA</text>
+    <rect x="35" y="125" width="105" height="390" rx="8" fill="#e8f1f8" stroke="#7b9bb5" stroke-width="2"/>
+    <text x="87" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#24445e">RECEBIMENTO</text><text x="87" y="178" text-anchor="middle" font-size="11" fill="#36566f">Blanks + kits</text>
+    <rect x="155" y="125" width="410" height="390" rx="8" fill="#edf3f8" stroke="#8ba1b5" stroke-width="2"/>
+    <text x="360" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#263f55">TORNEAMENTO · 8 MÁQUINAS</text>
+    <rect x="665" y="125" width="340" height="390" rx="8" fill="#f0f0f8" stroke="#9898b8" stroke-width="2"/>
+    <text x="835" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#41416a">FRESAMENTO · 6 MÁQUINAS</text>
+    <rect x="1045" y="125" width="420" height="390" rx="8" fill="#edf5ef" stroke="#8eae98" stroke-width="2"/>
+    <text x="1255" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#315b3c">FURAÇÃO · 4 MÁQUINAS</text>
+    {''.join(maquinas)}
+    <rect x="35" y="535" width="1430" height="55" rx="7" fill="#e4edf4" stroke="#9aabba" stroke-dasharray="7 5"/>
+    <text x="750" y="568" text-anchor="middle" font-size="13" font-weight="700" fill="#536b80">CORREDOR PRINCIPAL DE MOVIMENTAÇÃO</text>
+    <path d="M145 562H1350" fill="none" stroke="#1684c7" stroke-width="5" marker-end="url(#a)"/>
+    <rect x="155" y="605" width="600" height="245" rx="8" fill="#fbf5eb" stroke="#b89a70" stroke-width="2"/>
+    <text x="455" y="620" text-anchor="middle" font-size="15" font-weight="700" fill="#70512c">MONTAGEM · 10 BANCADAS</text>
+    {''.join(bancadas)}
+    <rect x="790" y="605" width="245" height="245" rx="8" fill="#eef3f7" stroke="#8da1b2" stroke-width="2"/>
+    <text x="912" y="640" text-anchor="middle" font-size="15" font-weight="700" fill="#334b60">INSPEÇÃO FINAL</text>
+    <rect x="835" y="680" width="155" height="65" rx="7" fill="#dce7ef" stroke="#637e94" stroke-width="2"/><text x="912" y="708" text-anchor="middle" font-size="12" font-weight="700" fill="#263e52">TESTE FUNCIONAL</text>
+    <rect x="1070" y="605" width="395" height="245" rx="8" fill="#e8f4f7" stroke="#6b9aaa" stroke-width="2"/>
+    <text x="1267" y="640" text-anchor="middle" font-size="15" font-weight="700" fill="#285768">EXPEDIÇÃO / PRODUTO ACABADO</text>
+    <rect x="1135" y="680" width="265" height="65" rx="7" fill="#d4e9ee" stroke="#568596" stroke-width="2"/><text x="1267" y="708" text-anchor="middle" font-size="13" font-weight="700" fill="#285768">ESTOQUE FINAL</text>
+    <path d="M87 250H145M565 250H655M1005 250H1038M1255 515V528M755 720H780M1035 720H1060" stroke="#1684c7" stroke-width="4" fill="none" marker-end="url(#a)"/>
+    <text x="42" y="870" font-size="11" fill="#64748b">Manter corredores, proteções, áreas de operação e acessos de manutenção conforme requisitos locais.</text>
+    </svg></div>'''
+    st.markdown(svg, unsafe_allow_html=True)
+
+    st.subheader("Equipamentos e posicionamento")
     recursos_layout = pd.DataFrame([
-        ["Usinagem — torneamento", "Torno convencional", 8],
-        ["Usinagem — fresamento", "Fresadora convencional", 6],
-        ["Usinagem — furação", "Furadeira de bancada", 4],
-        ["Montagem", "Bancada de montagem manual", 10],
-    ], columns=["Setor", "Recurso", "Quantidade disponível"])
+        ["Tornos convencionais", "T01 a T08", 8, "Duas fileiras de quatro"],
+        ["Fresadoras convencionais", "F01 a F06", 6, "Duas fileiras de três"],
+        ["Furadeiras de bancada", "FR01 a FR04", 4, "Uma fileira de quatro"],
+        ["Bancadas de montagem", "B01 a B10", 10, "Duas fileiras de cinco"],
+    ], columns=["Equipamento", "Identificação", "Quantidade disponível", "Arranjo sugerido"])
     exibir_tabela_centralizada(recursos_layout, use_container_width=True, hide_index=True)
 
-    st.subheader("Setores do Fluxo Produtivo")
-    st.markdown("""
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
-      <div style="border:1px solid rgba(120,140,170,.35);border-radius:12px;padding:14px;">
-        <b>01 · Recebimento</b><br>Conferência dos blanks, identificação, quantidade e certificado do material.
-      </div>
-      <div style="border:1px solid rgba(120,140,170,.35);border-radius:12px;padding:14px;">
-        <b>02 · Estoque de matéria-prima</b><br>Separação por componente e lote, com identificação e rastreabilidade.
-      </div>
-      <div style="border:1px solid rgba(120,140,170,.35);border-radius:12px;padding:14px;">
-        <b>03 · Usinagem</b><br>Tornos e fresadoras conforme o roteiro de cada componente.
-      </div>
-      <div style="border:1px solid rgba(120,140,170,.35);border-radius:12px;padding:14px;">
-        <b>04 · Furação e acabamento</b><br>Furadeiras, rebarbação e acabamento quando previstos no roteiro.
-      </div>
-      <div style="border:1px solid rgba(120,140,170,.35);border-radius:12px;padding:14px;">
-        <b>05 · Inspeção intermediária</b><br>Verificação dimensional e visual antes de liberar os componentes.
-      </div>
-      <div style="border:1px solid rgba(120,140,170,.35);border-radius:12px;padding:14px;">
-        <b>06 · Montagem e expedição</b><br>Montagem manual, inspeção funcional, identificação e saída do produto acabado.
-      </div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.subheader("Critérios para reduzir movimentações")
+    acoes_layout = pd.DataFrame([
+        ["Fluxo sequencial", "Recebimento → torneamento → fresamento → furação (quando aplicável) → inspeção → montagem → expedição."],
+        ["Abastecimento por kits", "Parafusos, manípulos e cabeços devem chegar separados à montagem, sem circular pela usinagem."],
+        ["Lotes pequenos e FIFO", "Evitar acúmulo de peças entre setores; identificar cada lote e respeitar a sequência."],
+        ["Ferramentas no ponto de uso", "Manter dispositivos, ferramentas e instrumentos próximos das máquinas."],
+        ["Inspeção na origem", "Conferir dimensões críticas logo após a operação que as gera."],
+    ], columns=["Critério", "Aplicação"])
+    exibir_tabela_centralizada(acoes_layout, use_container_width=True, hide_index=True)
+    st.warning("Planta conceitual, não dimensionada em escala. A quantidade de máquinas em operação deve ser definida pelos tempos de ciclo, setup, disponibilidade e duração do turno. Cada componente deve seguir seu roteiro real; nem todos passam por todas as máquinas.")
 
 # PLANEJAMENTO MRP
 elif pagina == "Planejamento MRP":
@@ -2293,6 +2331,34 @@ elif pagina == "Planejamento MRP":
                 "Itens Comprar ou Terceirizar não entram na necessidade interna de blanks. "
                 "A margem é arredondada para cima; estoques e perdas efetivas ainda não são descontados."
             )
+
+            st.subheader("Plano diário de aquisição de blanks")
+            st.caption(
+                "Use esta relação para solicitar blanks cortados ao fornecedor. "
+                "Confirme dimensões comerciais, sobremetal e especificação do material no desenho cotado."
+            )
+            plano_compra = []
+            for item in linhas_bom:
+                if item["Estratégia"] == "Fabricar":
+                    plano_compra.append({
+                        "Componente": item["Componente"],
+                        "Matéria-prima": item["Matéria-prima"],
+                        "Dimensão do blank": item["Dimensão do blank"],
+                        "Quantidade diária": item["Blanks/turno (com margem)"],
+                        "Fornecedor": item["Fornecedor"],
+                        "Validação": "Confirmar no desenho/cotação"
+                    })
+            if plano_compra:
+                exibir_tabela_centralizada(
+                    pd.DataFrame(plano_compra),
+                    use_container_width=True,
+                    hide_index=True
+                )
+            else:
+                st.info("Não há componentes definidos como Fabricar. Revise a estratégia para calcular a compra de blanks.")
+
+        else:
+            st.info("Cadastre os componentes na aba Produtos e BOM.")
 
     # =====================================================
     # ABA 2 — ORDENS DE FABRICAÇÃO
