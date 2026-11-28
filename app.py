@@ -2531,111 +2531,106 @@ elif pagina == "Planejamento MRP":
         else:
             st.info("Nenhuma ordem cadastrada. Use a opção acima para gerar as ordens da produção.")
 
-
-    cabecalho(
-        "Custos Adicionais e Dimensionamento de Trabalhadores",
-        "Cadastre despesas indiretas, informe o salário médio e estime a equipe necessária para atender à demanda do turno."
-    )
-
-    st.subheader("1. Custos adicionais por turno")
-    st.caption(
-        "Cadastre despesas que não estão vinculadas diretamente a um componente, "
-        "como energia geral, aluguel, manutenção, EPIs, limpeza e outros gastos."
-    )
-    custos_extra = listar_custos_adicionais()
-    with st.form("form_novo_custo_adicional", clear_on_submit=True):
-        c1, c2 = st.columns([2, 1])
-        descricao_extra = c1.text_input("Descrição do custo")
-        valor_extra = c2.number_input(
-            "Valor por turno (R$)", min_value=0.0, value=0.0, step=10.0,
-            format="%.2f"
+    with st.expander("Custos Adicionais e Dimensionamento de Trabalhadores"):
+        st.subheader("1. Custos adicionais por turno")
+        st.caption(
+            "Cadastre despesas que não estão vinculadas diretamente a um componente, "
+            "como energia geral, aluguel, manutenção, EPIs, limpeza e outros gastos."
         )
-        if st.form_submit_button("Adicionar custo"):
-            try:
-                cadastrar_custo_adicional(descricao_extra, valor_extra)
-                st.success("Custo adicional cadastrado.")
-                st.rerun()
-            except ValueError as erro:
-                st.error(str(erro))
-
-    custos_extra = listar_custos_adicionais()
-    if custos_extra:
-        df_extra = pd.DataFrame(
-            [{"Descrição": x[1], "Custo por turno (R$)": float(x[2])} for x in custos_extra]
-        )
-        exibir_tabela_centralizada(df_extra, use_container_width=True, hide_index=True)
-        mapa_extra = {f'#{x[0]} — {x[1]}': x for x in custos_extra}
-        extra_sel = st.selectbox(
-            "Selecione um custo para editar ou excluir",
-            list(mapa_extra), key="custo_adicional_selecionado"
-        )
-        registro_extra = mapa_extra[extra_sel]
-        with st.expander("Editar custo selecionado", expanded=False):
-            with st.form(f"form_editar_custo_extra_{registro_extra[0]}"):
-                desc_edit = st.text_input("Descrição", value=registro_extra[1])
-                valor_edit = st.number_input(
-                    "Valor por turno (R$)", min_value=0.0,
-                    value=float(registro_extra[2]), step=10.0,
-                    format="%.2f"
-                )
-                if st.form_submit_button("Salvar custo"):
-                    try:
-                        atualizar_custo_adicional(registro_extra[0], desc_edit, valor_edit)
-                        st.success("Custo atualizado.")
-                        st.rerun()
-                    except ValueError as erro:
-                        st.error(str(erro))
-            confirmar_extra = st.checkbox(
-                "Confirmo a exclusão deste custo",
-                key=f"confirmar_excluir_extra_{registro_extra[0]}"
+        custos_extra = listar_custos_adicionais()
+        with st.form("form_novo_custo_adicional", clear_on_submit=True):
+            c1, c2 = st.columns([2, 1])
+            descricao_extra = c1.text_input("Descrição do custo")
+            valor_extra = c2.number_input(
+                "Valor por turno (R$)", min_value=0.0, value=0.0, step=10.0,
+                format="%.2f"
             )
-            if st.button(
-                "Excluir custo selecionado", disabled=not confirmar_extra,
-                key=f"excluir_extra_{registro_extra[0]}"
-            ):
-                excluir_custo_adicional(registro_extra[0])
-                st.success("Custo excluído.")
-                st.rerun()
-    else:
-        st.info("Nenhum custo adicional cadastrado.")
+            if st.form_submit_button("Adicionar custo"):
+                try:
+                    cadastrar_custo_adicional(descricao_extra, valor_extra)
+                    st.success("Custo adicional cadastrado.")
+                    st.rerun()
+                except ValueError as erro:
+                    st.error(str(erro))
 
-    total_custos_adicionais = sum(float(x[2] or 0) for x in custos_extra)
-    st.metric("Total de custos adicionais por dia (1 turno)", moeda(total_custos_adicionais))
+        custos_extra = listar_custos_adicionais()
+        if custos_extra:
+            df_extra = pd.DataFrame(
+                [{"Descrição": x[1], "Custo por turno (R$)": float(x[2])} for x in custos_extra]
+            )
+            exibir_tabela_centralizada(df_extra, use_container_width=True, hide_index=True)
+            mapa_extra = {f'#{x[0]} — {x[1]}': x for x in custos_extra}
+            extra_sel = st.selectbox(
+                "Selecione um custo para editar ou excluir",
+                list(mapa_extra), key="custo_adicional_selecionado"
+            )
+            registro_extra = mapa_extra[extra_sel]
+            with st.expander("Editar custo selecionado", expanded=False):
+                with st.form(f"form_editar_custo_extra_{registro_extra[0]}"):
+                    desc_edit = st.text_input("Descrição", value=registro_extra[1])
+                    valor_edit = st.number_input(
+                        "Valor por turno (R$)", min_value=0.0,
+                        value=float(registro_extra[2]), step=10.0,
+                        format="%.2f"
+                    )
+                    if st.form_submit_button("Salvar custo"):
+                        try:
+                            atualizar_custo_adicional(registro_extra[0], desc_edit, valor_edit)
+                            st.success("Custo atualizado.")
+                            st.rerun()
+                        except ValueError as erro:
+                            st.error(str(erro))
+                confirmar_extra = st.checkbox(
+                    "Confirmo a exclusão deste custo",
+                    key=f"confirmar_excluir_extra_{registro_extra[0]}"
+                )
+                if st.button(
+                    "Excluir custo selecionado", disabled=not confirmar_extra,
+                    key=f"excluir_extra_{registro_extra[0]}"
+                ):
+                    excluir_custo_adicional(registro_extra[0])
+                    st.success("Custo excluído.")
+                    st.rerun()
+                else:
+                    st.info("Nenhum custo adicional cadastrado.")
 
-    st.divider()
-    st.subheader("2. Salário médio e jornada")
-    salario_padrao = obter_configuracao("salario_medio_mensal", 2500.0)
-    dias_padrao = obter_configuracao("dias_trabalhados_mes", 20.0)
-    horas_padrao = obter_configuracao("horas_turno", 8.0)
-    c1, c2, c3 = st.columns(3)
-    salario_medio = c1.number_input(
-        "Salário médio mensal por trabalhador (R$)", min_value=0.0,
-        value=float(salario_padrao), step=100.0, format="%.2f",
-        key="salario_medio_mensal_input"
-    )
-    dias_mes = c2.number_input(
-        "Dias trabalhados por mês", min_value=1.0, max_value=31.0,
-        value=float(dias_padrao), step=1.0, key="dias_trabalhados_mes_input"
-    )
-    horas_turno = c3.number_input(
-        "Horas por turno", min_value=1.0, max_value=24.0,
-        value=float(horas_padrao), step=0.5, key="horas_turno_input"
-    )
-    if st.button("Salvar parâmetros salariais e jornada", type="primary"):
-        salvar_configuracao("salario_medio_mensal", salario_medio)
-        salvar_configuracao("dias_trabalhados_mes", dias_mes)
-        salvar_configuracao("horas_turno", horas_turno)
-        st.success("Parâmetros salvos.")
-        st.rerun()
+                total_custos_adicionais = sum(float(x[2] or 0) for x in custos_extra)
+                st.metric("Total de custos adicionais por dia (1 turno)", moeda(total_custos_adicionais))
 
-    minutos_turno = horas_turno * 60.0
-    custo_diario_trabalhador = salario_medio / dias_mes
-    st.caption(
-        f"Custo diário estimado por trabalhador: {moeda(custo_diario_trabalhador)} "
-        f"(salário mensal dividido por {dias_mes:g} dias trabalhados)."
-    )
+                st.divider()
+                st.subheader("2. Salário médio e jornada")
+                salario_padrao = obter_configuracao("salario_medio_mensal", 2500.0)
+                dias_padrao = obter_configuracao("dias_trabalhados_mes", 20.0)
+                horas_padrao = obter_configuracao("horas_turno", 8.0)
+                c1, c2, c3 = st.columns(3)
+                salario_medio = c1.number_input(
+                    "Salário médio mensal por trabalhador (R$)", min_value=0.0,
+                    value=float(salario_padrao), step=100.0, format="%.2f",
+                    key="salario_medio_mensal_input"
+                )
+                dias_mes = c2.number_input(
+                    "Dias trabalhados por mês", min_value=1.0, max_value=31.0,
+                    value=float(dias_padrao), step=1.0, key="dias_trabalhados_mes_input"
+                )
+                horas_turno = c3.number_input(
+                    "Horas por turno", min_value=1.0, max_value=24.0,
+                    value=float(horas_padrao), step=0.5, key="horas_turno_input"
+                )
+                if st.button("Salvar parâmetros salariais e jornada", type="primary"):
+                    salvar_configuracao("salario_medio_mensal", salario_medio)
+                    salvar_configuracao("dias_trabalhados_mes", dias_mes)
+                    salvar_configuracao("horas_turno", horas_turno)
+                    st.success("Parâmetros salvos.")
+                    st.rerun()
 
-    st.divider()
+                minutos_turno = horas_turno * 60.0
+                custo_diario_trabalhador = salario_medio / dias_mes
+                st.caption(
+                    f"Custo diário estimado por trabalhador: {moeda(custo_diario_trabalhador)} "
+                    f"(salário mensal dividido por {dias_mes:g} dias trabalhados)."
+                )
+
+                st.divider()
 
 # DIAGNÓSTICO AUTOMÁTICO DE GARGALOS
 elif pagina == "Análise e Viabilidade" and secao_analise == "Diagnóstico de Gargalos":
