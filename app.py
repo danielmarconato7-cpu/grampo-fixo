@@ -2069,7 +2069,7 @@ elif pagina == "Processos e Layout" and secao_processos == "Layout e Fluxo":
 
     svg = f'''
     <div style="width:100%;overflow-x:auto;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc">
-    <svg viewBox="0 0 1500 890" style="display:block;width:100%;min-width:900px;height:auto;font-family:Arial,sans-serif">
+    <svg viewBox="0 0 1500 890" style="display:block;width:85%;min-width:0;height:auto;margin:auto;font-family:Arial,sans-serif">
     <defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#e8edf2"/></pattern><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L0 6L8 3z" fill="#1684c7"/></marker></defs>
     <rect x="12" y="12" width="1476" height="866" rx="10" fill="url(#g)" stroke="#64748b" stroke-width="3"/>
     <text x="42" y="52" font-size="22" font-weight="700" fill="#172b3e">LINHA DE PRODUÇÃO — GRAMPO FIXO</text>
