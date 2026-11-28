@@ -1032,12 +1032,6 @@ def exibir_tabela_centralizada(df, **kwargs):
                 grupo = complementares[inicio:inicio + 5]
                 _renderizar_bloco(df_completo.loc[:, grupo], altura=220)
 
-        if mostrar_complementares:
-            with st.expander(f"Ver campos complementares ({len(complementares)})", expanded=False):
-                _mostrar_grupos_complementares()
-        else:
-            _mostrar_grupos_complementares()
-
 
 def cabecalho(titulo, descricao=None):
     st.header(titulo)
