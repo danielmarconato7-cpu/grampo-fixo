@@ -2045,58 +2045,58 @@ elif pagina == "Processos e Layout" and secao_processos == "Layout e Fluxo":
     st.caption("Vista superior conceitual, sem escala. Validar dimensões reais, áreas de segurança e circulação antes da implantação.")
 
     maquinas = []
-    def bloco(x, y, codigo, nome, fill="#dce5ee", stroke="#526579"):
+    def bloco(x, y, codigo, nome, fill="#263648", stroke="#7890a8"):
         maquinas.append(
             f'<g transform="translate({x},{y})"><rect width="82" height="52" rx="6" fill="{fill}" stroke="{stroke}" stroke-width="2"/>'
-            f'<rect x="8" y="7" width="66" height="27" rx="3" fill="#f8fafc" stroke="#8293a5"/>'
-            f'<circle cx="21" cy="20" r="7" fill="#a8b8c8" stroke="#526579"/>'
-            f'<path d="M38 13h28v14H38z" fill="#bdcad7" stroke="#718397"/>'
-            f'<text x="41" y="45" text-anchor="middle" font-size="9" font-weight="700" fill="#263445">{codigo} · {nome}</text></g>'
+            f'<rect x="8" y="7" width="66" height="27" rx="3" fill="#172536" stroke="#60758b"/>'
+            f'<circle cx="21" cy="20" r="7" fill="#526b83" stroke="#9aafc3"/>'
+            f'<path d="M38 13h28v14H38z" fill="#40566d" stroke="#8299af"/>'
+            f'<text x="41" y="45" text-anchor="middle" font-size="9" font-weight="700" fill="#e2eaf2">{codigo} · {nome}</text></g>'
         )
     for i in range(4):
         bloco(175+i*100, 205, f"T{i+1:02}", "TORNO")
         bloco(175+i*100, 325, f"T{i+5:02}", "TORNO")
     for i in range(2):
-        bloco(735+i*125, 205, f"F{i+1:02}", "FRESA", "#e7e8f5", "#7777a0")
-        bloco(735+i*125, 325, f"F{i+3:02}", "FRESA", "#e7e8f5", "#7777a0")
+        bloco(735+i*125, 205, f"F{i+1:02}", "FRESA", "#302f50", "#8b8bc2")
+        bloco(735+i*125, 325, f"F{i+3:02}", "FRESA", "#302f50", "#8b8bc2")
     for i in range(4):
-        bloco(1065+i*95, 265, f"FR{i+1:02}", "FURAÇÃO", "#e5efe7", "#668b70")
+        bloco(1065+i*95, 265, f"FR{i+1:02}", "FURAÇÃO", "#263f35", "#79a98a")
     bancadas=[]
     for i in range(5):
         for row, code_id in [(625,i+1),(730,i+6)]:
             x=180+i*108
-            bancadas.append(f'<g transform="translate({x},{row})"><rect width="88" height="45" rx="5" fill="#f4eadb" stroke="#9b7950" stroke-width="2"/><path d="M8 12h72M8 23h72M8 34h72" stroke="#c4a77f" stroke-width="2"/><text x="44" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#59452d">B{code_id:02} · MONT.</text></g>')
+            bancadas.append(f'<g transform="translate({x},{row})"><rect width="88" height="45" rx="5" fill="#493a2b" stroke="#b89468" stroke-width="2"/><path d="M8 12h72M8 23h72M8 34h72" stroke="#a98760" stroke-width="2"/><text x="44" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#f0d7b8">B{code_id:02} · MONT.</text></g>')
 
     svg = f'''
-    <div style="width:100%;overflow-x:auto;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc">
+    <div style="width:100%;overflow-x:auto;border:1px solid #34465a;border-radius:14px;background:#111827">
     <svg viewBox="0 0 1500 890" style="display:block;width:85%;min-width:0;height:auto;margin:auto;font-family:Arial,sans-serif">
-    <defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#e8edf2"/></pattern><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L0 6L8 3z" fill="#1684c7"/></marker></defs>
-    <rect x="12" y="12" width="1476" height="866" rx="10" fill="url(#g)" stroke="#64748b" stroke-width="3"/>
-    <text x="42" y="52" font-size="22" font-weight="700" fill="#172b3e">LINHA DE PRODUÇÃO — GRAMPO FIXO</text>
-    <text x="42" y="76" font-size="12" fill="#64748b">PLANTA ESQUEMÁTICA · VISTA SUPERIOR · SEM ESCALA</text>
-    <rect x="35" y="125" width="105" height="390" rx="8" fill="#e8f1f8" stroke="#7b9bb5" stroke-width="2"/>
-    <text x="87" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#24445e">RECEBIMENTO</text><text x="87" y="178" text-anchor="middle" font-size="11" fill="#36566f">Blanks + kits</text>
-    <rect x="155" y="125" width="410" height="390" rx="8" fill="#edf3f8" stroke="#8ba1b5" stroke-width="2"/>
-    <text x="360" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#263f55">TORNEAMENTO · 8 MÁQUINAS</text>
-    <rect x="665" y="125" width="340" height="390" rx="8" fill="#f0f0f8" stroke="#9898b8" stroke-width="2"/>
-    <text x="835" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#41416a">FRESAMENTO · 4 MÁQUINAS</text>
-    <rect x="1045" y="125" width="420" height="390" rx="8" fill="#edf5ef" stroke="#8eae98" stroke-width="2"/>
-    <text x="1255" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#315b3c">FURAÇÃO · 4 MÁQUINAS</text>
+    <defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#263548"/></pattern><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L0 6L8 3z" fill="#42b8f5"/></marker></defs>
+    <rect x="12" y="12" width="1476" height="866" rx="10" fill="#111827" stroke="#64748b" stroke-width="3"/>
+    <text x="42" y="52" font-size="22" font-weight="700" fill="#e5edf6">LINHA DE PRODUÇÃO — GRAMPO FIXO</text>
+    <text x="42" y="76" font-size="12" fill="#a7b6c8">PLANTA ESQUEMÁTICA · VISTA SUPERIOR · SEM ESCALA</text>
+    <rect x="35" y="125" width="105" height="390" rx="8" fill="#1d3042" stroke="#58758f" stroke-width="2"/>
+    <text x="87" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#d4e4f2">RECEBIMENTO</text><text x="87" y="178" text-anchor="middle" font-size="11" fill="#a9bfd3">Blanks + kits</text>
+    <rect x="155" y="125" width="410" height="390" rx="8" fill="#1b2b3b" stroke="#58728a" stroke-width="2"/>
+    <text x="360" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#dce8f3">TORNEAMENTO · 8 MÁQUINAS</text>
+    <rect x="665" y="125" width="340" height="390" rx="8" fill="#28283f" stroke="#7777a0" stroke-width="2"/>
+    <text x="835" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#d6d5f2">FRESAMENTO · 4 MÁQUINAS</text>
+    <rect x="1045" y="125" width="420" height="390" rx="8" fill="#1d3329" stroke="#648d70" stroke-width="2"/>
+    <text x="1255" y="155" text-anchor="middle" font-size="16" font-weight="700" fill="#d0ead7">FURAÇÃO · 4 MÁQUINAS</text>
     {''.join(maquinas)}
-    <rect x="35" y="535" width="1430" height="55" rx="7" fill="#e4edf4" stroke="#9aabba" stroke-dasharray="7 5"/>
-    <text x="750" y="568" text-anchor="middle" font-size="13" font-weight="700" fill="#536b80">CORREDOR PRINCIPAL DE MOVIMENTAÇÃO</text>
+    <rect x="35" y="535" width="1430" height="55" rx="7" fill="#26384a" stroke="#71869a" stroke-dasharray="7 5"/>
+    <text x="750" y="568" text-anchor="middle" font-size="13" font-weight="700" fill="#c0d0df">CORREDOR PRINCIPAL DE MOVIMENTAÇÃO</text>
     <path d="M145 562H1350" fill="none" stroke="#1684c7" stroke-width="5" marker-end="url(#a)"/>
-    <rect x="155" y="605" width="600" height="245" rx="8" fill="#fbf5eb" stroke="#b89a70" stroke-width="2"/>
-    <text x="455" y="620" text-anchor="middle" font-size="15" font-weight="700" fill="#70512c">MONTAGEM · 10 BANCADAS</text>
+    <rect x="155" y="605" width="600" height="245" rx="8" fill="#332b22" stroke="#9d805b" stroke-width="2"/>
+    <text x="455" y="620" text-anchor="middle" font-size="15" font-weight="700" fill="#f0d4ad">MONTAGEM · 10 BANCADAS</text>
     {''.join(bancadas)}
-    <rect x="790" y="605" width="245" height="245" rx="8" fill="#eef3f7" stroke="#8da1b2" stroke-width="2"/>
-    <text x="912" y="640" text-anchor="middle" font-size="15" font-weight="700" fill="#334b60">INSPEÇÃO FINAL</text>
-    <rect x="835" y="680" width="155" height="65" rx="7" fill="#dce7ef" stroke="#637e94" stroke-width="2"/><text x="912" y="708" text-anchor="middle" font-size="12" font-weight="700" fill="#263e52">TESTE FUNCIONAL</text>
-    <rect x="1070" y="605" width="395" height="245" rx="8" fill="#e8f4f7" stroke="#6b9aaa" stroke-width="2"/>
-    <text x="1267" y="640" text-anchor="middle" font-size="15" font-weight="700" fill="#285768">EXPEDIÇÃO / PRODUTO ACABADO</text>
-    <rect x="1135" y="680" width="265" height="65" rx="7" fill="#d4e9ee" stroke="#568596" stroke-width="2"/><text x="1267" y="708" text-anchor="middle" font-size="13" font-weight="700" fill="#285768">ESTOQUE FINAL</text>
+    <rect x="790" y="605" width="245" height="245" rx="8" fill="#1d2c3a" stroke="#637d92" stroke-width="2"/>
+    <text x="912" y="640" text-anchor="middle" font-size="15" font-weight="700" fill="#d6e4f0">INSPEÇÃO FINAL</text>
+    <rect x="835" y="680" width="155" height="65" rx="7" fill="#30465a" stroke="#7894aa" stroke-width="2"/><text x="912" y="708" text-anchor="middle" font-size="12" font-weight="700" fill="#e2edf6">TESTE FUNCIONAL</text>
+    <rect x="1070" y="605" width="395" height="245" rx="8" fill="#1c3038" stroke="#5e8794" stroke-width="2"/>
+    <text x="1267" y="640" text-anchor="middle" font-size="15" font-weight="700" fill="#c8e7ef">EXPEDIÇÃO / PRODUTO ACABADO</text>
+    <rect x="1135" y="680" width="265" height="65" rx="7" fill="#29434b" stroke="#699ba8" stroke-width="2"/><text x="1267" y="708" text-anchor="middle" font-size="13" font-weight="700" fill="#c8e7ef">ESTOQUE FINAL</text>
     <path d="M87 250H145M565 250H655M1005 250H1038M1255 515V528M755 720H780M1035 720H1060" stroke="#1684c7" stroke-width="4" fill="none" marker-end="url(#a)"/>
-    <text x="42" y="870" font-size="11" fill="#64748b">Manter corredores, proteções, áreas de operação e acessos de manutenção conforme requisitos locais.</text>
+    <text x="42" y="870" font-size="11" fill="#a7b6c8">Manter corredores, proteções, áreas de operação e acessos de manutenção conforme requisitos locais.</text>
     </svg></div>'''
     st.markdown(svg, unsafe_allow_html=True)
 
