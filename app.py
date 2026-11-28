@@ -2631,8 +2631,7 @@ elif pagina == "Planejamento MRP":
         else:
             st.info("Nenhuma ordem cadastrada. Use a opção acima para gerar as ordens da produção.")
 
-# CUSTOS ADICIONAIS E DIMENSIONAMENTO DE MÃO DE OBRA
-elif pagina == "Custos" and secao_custos == "Custos Adicionais":
+
     cabecalho(
         "Custos Adicionais e Dimensionamento de Trabalhadores",
         "Cadastre despesas indiretas, informe o salário médio e estime a equipe necessária para atender à demanda do turno."
