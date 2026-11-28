@@ -1116,7 +1116,6 @@ if pagina == "Custos":
             "Custo Total e Formação de Preço",
             "Fabricar x Comprar",
             "Materiais e Orçamentos",
-            "Custos Adicionais",
             "Memória de Cálculo"
         ],
         key="seletor_unico_custos_v2"
@@ -1227,135 +1226,53 @@ if pagina == "Custos" and secao_custos == "Memória de Cálculo":
             "não são incluídos automaticamente, salvo quando informados em campos próprios."
         )
 
-# APRESENTAÇÃO EXECUTIVA — visão consolidada do Grampo Fixo
+# APRESENTAÇÃO EXECUTIVA — composição do produto e tempo de produção
 if pagina == "Apresentação":
     cabecalho(
         "Apresentação do Produto — Grampo Fixo",
-        "Visão executiva da composição, custos por componente e tempo estimado de produção."
+        "Composição do produto, materiais utilizados e tempo estimado de produção."
     )
     st.markdown(
-        "Esta página reúne as principais informações do projeto em formato de apresentação. "
-        "Os valores são atualizados a partir dos cadastros de BOM, Custos e Processos."
+        "Esta página apresenta a estrutura do Grampo Fixo e seu roteiro de fabricação. "
+        "Todos os valores financeiros, custos por componente, custos adicionais e formação "
+        "do preço de revenda ficam concentrados exclusivamente na página **Custos**."
     )
 
-    
-    custos_ap = {c[0]: c for c in custos}
-
-    # Relaciona cada material ao código correto do componente na BOM
-    materiais_ap = {}
-
-    for m in materiais:
-        registro_material_ap = obter_material(m[0])
-
-        if registro_material_ap and registro_material_ap[1]:
-            codigo_componente_ap = registro_material_ap[1]
-            materiais_ap[codigo_componente_ap] = m
-
-    linhas_ap = []
-    custo_componentes_ap = 0.0
-
-
+    materiais_ap = {m[1]: m for m in materiais if m[1]}
+    linhas_composicao_ap = []
     for comp_ap in componentes:
-        cod_ap, nome_ap, qtd_ap, estrategia_ap = comp_ap[:4]
-        reg_ap = custos_ap.get(cod_ap)
-        mat_ap = materiais_ap.get(cod_ap)
-        auto_ap = custo_materia_prima_automatico(cod_ap) if estrategia_ap == "Fabricar" else None
-        materia_ap = float(reg_ap[3] or 0) if reg_ap else 0.0
-        if materia_ap <= 0 and auto_ap:
-            materia_ap = float(auto_ap.get("custo", 0) or 0)
-        mao_ap = float(reg_ap[4] or 0) if reg_ap else 0.0
-        maq_ap = float(reg_ap[5] or 0) if reg_ap else 0.0
-        ferr_ap = float(reg_ap[6] or 0) if reg_ap else 0.0
-        perdas_ap = float(reg_ap[7] or 0) if reg_ap else 0.0
-        compra_ap = float(reg_ap[8] or 0) if reg_ap else 0.0
-        frete_ap = float(reg_ap[9] or 0) if reg_ap else 0.0
-        insp_ap = float(reg_ap[10] or 0) if reg_ap else 0.0
-
-        if estrategia_ap == "Fabricar":
-            mp_ap = materia_ap * (1 + perdas_ap / 100.0)
-            fab_ap = mao_ap + maq_ap + ferr_ap
-            unit_ap = mp_ap + fab_ap
-        else:
-            mp_ap = compra_ap
-            fab_ap = frete_ap + insp_ap
-            unit_ap = mp_ap + fab_ap
-
-        subtotal_ap = float(qtd_ap or 0) * unit_ap
-        custo_componentes_ap += subtotal_ap
-        linhas_ap.append({
+        codigo_ap, nome_ap, qtd_ap, estrategia_ap = comp_ap[:4]
+        mat_ap = materiais_ap.get(codigo_ap)
+        linhas_composicao_ap.append({
+            "Código": codigo_ap,
             "Componente": nome_ap,
             "Material": mat_ap[2] if mat_ap else "Não cadastrado",
             "Dimensão do blank": mat_ap[3] if mat_ap else "—",
+            "Quantidade por grampo": float(qtd_ap or 0),
             "Estratégia": estrategia_ap,
-            "Qtd./grampo": float(qtd_ap or 0),
-            "Matéria-prima (R$/un)": materia_ap if estrategia_ap == "Fabricar" else 0.0,
-            "Perdas (%)": perdas_ap if estrategia_ap == "Fabricar" else 0.0,
-            "Preço de compra/terceiro (R$/un)": compra_ap if estrategia_ap != "Fabricar" else 0.0,
-            "Mão de obra (R$/un)": mao_ap if estrategia_ap == "Fabricar" else 0.0,
-            "Máquina (R$/un)": maq_ap if estrategia_ap == "Fabricar" else 0.0,
-            "Ferramentas (R$/un)": ferr_ap if estrategia_ap == "Fabricar" else 0.0,
-            "Frete (R$/un)": frete_ap,
-            "Inspeção (R$/un)": insp_ap,
-            "Custo unitário (R$/un)": unit_ap,
-            "Subtotal no grampo (R$)": subtotal_ap,
         })
 
-    extras_ap = listar_custos_adicionais()
-    total_extras_turno_ap = sum(float(x[2] or 0) for x in extras_ap)
-    indireto_ap = total_extras_turno_ap / max(float(demanda_conjuntos), 1.0)
-    custo_total_ap = custo_componentes_ap + indireto_ap
-
-    # Tempo de ciclo: soma dos ciclos ponderados pela quantidade de cada componente
-    # fabricado. Preparações são exibidas separadamente, pois são tempos de lote/turno.
-    qtd_por_codigo_ap = {c[0]: float(c[2] or 0) for c in componentes}
-    estrategia_por_codigo_ap = {c[0]: c[3] for c in componentes}
-    processos_ap = [p for p in processos if estrategia_por_codigo_ap.get(p[1]) == "Fabricar"]
-    ciclo_unit_ap = sum(qtd_por_codigo_ap.get(p[1], 0) * float(p[7] or 0) for p in processos_ap)
-    preparacao_turno_ap = sum(float(p[6] or 0) for p in processos_ap)
-    ciclo_lote_ap = ciclo_unit_ap * float(demanda_conjuntos)
-    tempo_total_turno_ap = ciclo_lote_ap + preparacao_turno_ap
-
-    margem_ap = float(obter_configuracao("margem_lucro_grampo", 30.0))
-    preco_ap = custo_total_ap * (1 + margem_ap / 100.0)
-
-    st.subheader("Indicadores principais")
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Custo estimado por grampo", moeda(custo_total_ap))
-    k2.metric("Preço de revenda sugerido", moeda(preco_ap))
-    k3.metric("Ciclo por grampo", f"{ciclo_unit_ap:.2f} min")
-
-    st.caption(
-        f"Demanda usada no cálculo: {demanda_conjuntos:,.0f} grampos por turno. "
-        "O tempo de lote soma os ciclos das peças necessárias e as preparações cadastradas."
-    )
-
-    st.divider()
     st.subheader("1. Composição do Grampo Fixo")
-    if linhas_ap:
+    if linhas_composicao_ap:
         exibir_tabela_centralizada(
-            pd.DataFrame(linhas_ap),
+            pd.DataFrame(linhas_composicao_ap),
             use_container_width=True,
             hide_index=True,
-            column_config={
-                "Matéria-prima (R$/un)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Perdas (%)": st.column_config.NumberColumn(format="%.2f%%", alignment="center"),
-                "Preço de compra/terceiro (R$/un)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Mão de obra (R$/un)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Máquina (R$/un)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Ferramentas (R$/un)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Frete (R$/un)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Inspeção (R$/un)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Custo unitário (R$/un)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-                "Subtotal no grampo (R$)": st.column_config.NumberColumn(format="R$ %.4f", alignment="center"),
-            }
         )
     else:
-        st.info("Cadastre os componentes na aba Produtos e Materiais para apresentar a composição.")
+        st.info("Cadastre os componentes na estrutura do produto para apresentar a composição.")
 
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Componentes e materiais", moeda(custo_componentes_ap))
-    c2.metric("Custos adicionais rateados", moeda(indireto_ap))
-    c3.metric("Custo total unitário", moeda(custo_total_ap))
+    qtd_por_codigo_ap = {c[0]: float(c[2] or 0) for c in componentes}
+    estrategia_por_codigo_ap = {c[0]: c[3] for c in componentes}
+    processos_ap = [
+        p for p in processos
+        if estrategia_por_codigo_ap.get(p[1]) == "Fabricar"
+    ]
+    ciclo_unit_ap = sum(
+        qtd_por_codigo_ap.get(p[1], 0) * float(p[7] or 0)
+        for p in processos_ap
+    )
+    preparacao_turno_ap = sum(float(p[6] or 0) for p in processos_ap)
 
     st.divider()
     st.subheader("2. Roteiro e tempo de produção")
@@ -1366,7 +1283,9 @@ if pagina == "Apresentação":
             ciclo_proc_ap = float(p_ap[7] or 0)
             prep_proc_ap = float(p_ap[6] or 0)
             linhas_tempo_ap.append({
-                "Componente": next((c[1] for c in componentes if c[0] == p_ap[1]), p_ap[1]),
+                "Componente": next(
+                    (c[1] for c in componentes if c[0] == p_ap[1]), p_ap[1]
+                ),
                 "Operação": p_ap[2],
                 "Etapa": p_ap[3],
                 "Máquina/recurso": p_ap[4],
@@ -1380,51 +1299,30 @@ if pagina == "Apresentação":
             use_container_width=True,
             hide_index=True,
             column_config={
-                "Preparação (min/lote)": st.column_config.NumberColumn(format="%.2f", alignment="center"),
-                "Ciclo (min/peça)": st.column_config.NumberColumn(format="%.2f", alignment="center"),
-                "Tempo de ciclo no grampo (min)": st.column_config.NumberColumn(format="%.2f", alignment="center"),
-            }
+                "Preparação (min/lote)": st.column_config.NumberColumn(
+                    format="%.2f", alignment="center"
+                ),
+                "Ciclo (min/peça)": st.column_config.NumberColumn(
+                    format="%.2f", alignment="center"
+                ),
+                "Tempo de ciclo no grampo (min)": st.column_config.NumberColumn(
+                    format="%.2f", alignment="center"
+                ),
+            },
         )
-        t1, t2= st.columns(2)
+        t1, t2 = st.columns(2)
         t1.metric("Ciclo estimado por grampo", f"{ciclo_unit_ap:.2f} min")
         t2.metric("Preparação total cadastrada", f"{preparacao_turno_ap:.2f} min")
         st.caption(
-            "A preparação é cadastrada como tempo total de lote/turno e não foi somada ao ciclo unitário. "
-            "O tempo calculado representa a soma das operações cadastradas; não considera sobreposição "
-            "de máquinas, filas, deslocamentos ou pausas."
+            "A preparação é cadastrada como tempo total de lote/turno e não foi somada "
+            "ao ciclo unitário. O tempo calculado representa a soma das operações "
+            "cadastradas; não considera sobreposição de máquinas, filas, deslocamentos ou pausas."
         )
     else:
-        st.warning("Ainda não há operações com tempos cadastrados para os componentes fabricados. "
-                   "Preencha Processos e Layout → Processos de Fabricação para calcular o tempo.")
-
-    st.divider()
-    st.subheader("3. Formação do preço e resultado da produção")
-    margem_ap = st.number_input(
-        "Margem de lucro sobre o custo (%)",
-        min_value=0.0, max_value=1000.0, value=margem_ap, step=1.0,
-        key="margem_lucro_apresentacao"
-    )
-    preco_ap = custo_total_ap * (1 + margem_ap / 100.0)
-    lucro_ap = preco_ap - custo_total_ap
-    salvar_margem_ap = st.button("Salvar margem de lucro", key="salvar_margem_apresentacao")
-    if salvar_margem_ap:
-        salvar_configuracao("margem_lucro_grampo", margem_ap)
-        st.success("Margem salva e disponível na formação de preço.")
-        st.rerun()
-
-    q1, q2, q3 = st.columns(3)
-    q1.metric("Preço de revenda por grampo", moeda(preco_ap))
-    q2.metric("Lucro estimado por grampo", moeda(lucro_ap))
-    q3.metric("Margem aplicada", f"{margem_ap:.1f}%")
-    q4, q5 = st.columns(2)
-    q4.metric(f"Custo total de {demanda_conjuntos:,.0f} grampos", moeda(custo_total_ap * demanda_conjuntos))
-    q5.metric("Lucro estimado do lote", moeda(lucro_ap * demanda_conjuntos))
-
-    st.caption(
-        "A apresentação utiliza os dados atuais do sistema. Custos sem cotação ou medição real "
-        "devem ser tratados como estimativas. O preço sugerido não inclui tributos, comissões ou "
-        "taxas que não estejam cadastrados."
-    )
+        st.warning(
+            "Ainda não há operações com tempos cadastrados para os componentes fabricados. "
+            "Preencha Processos e Layout → Processos de Fabricação para calcular o tempo."
+        )
 
 # DASHBOARD — visão geral integrada ao sistema principal
 elif pagina == "Dashboard":
