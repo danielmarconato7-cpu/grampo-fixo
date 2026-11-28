@@ -1052,10 +1052,9 @@ paginas = [
     "Dashboard",
     "Apresentação",
     "Processos e Layout",
-    "Custos",
-    "Administração",
     "Planejamento MRP",
-    "Análise e Viabilidade"
+    "Custos",
+    "Administração"
 ]
 pagina = st.sidebar.selectbox(
     "Área do sistema", paginas, index=0, label_visibility="collapsed", key="menu_principal_site_v3"
